@@ -53,7 +53,7 @@ def is_timestamp(value: Any) -> bool:
         return False
     try:
         float(value)
-        return True
+        return not isinstance(value, str)
     except ValueError:
         return False
 
