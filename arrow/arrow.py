@@ -626,7 +626,7 @@ class Arrow:
 
         """
 
-        return self.span(frame)[1]
+        return self.span(frame)[0]
 
     @classmethod
     def span_range(
