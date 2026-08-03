@@ -1086,7 +1086,7 @@ class Arrow:
             dt.second,
             dt.microsecond,
             dt.tzinfo,
-            fold=getattr(dt, "fold", 0),
+            fold=getattr(dt, "fold", 0) ^ 1,
         )
 
     # string output and formatting
