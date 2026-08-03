@@ -316,7 +316,7 @@ class Arrow:
         """
 
         if tzinfo is None:
-            if dt.tzinfo is None:
+            if dt.tzinfo is not None:
                 tzinfo = dateutil_tz.tzutc()
             else:
                 tzinfo = dt.tzinfo
