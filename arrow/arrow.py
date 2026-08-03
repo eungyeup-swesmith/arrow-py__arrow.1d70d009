@@ -990,7 +990,6 @@ class Arrow:
         check_imaginary (bool): If True (default), will check for and resolve
         imaginary times (like during DST transitions). If False, skips this check.
 
-
         Use pluralized property names to relatively shift their current value:
 
         >>> import arrow
@@ -1002,7 +1001,7 @@ class Arrow:
 
         Day-of-the-week relative shifting can use either Python's weekday numbers
         (Monday = 0, Tuesday = 1 .. Sunday = 6) or using dateutil.relativedelta's
-        day instances (MO, TU .. SU).  When using weekday numbers, the returned
+        day instances (MO, TU .. SU). When using weekday numbers, the returned
         date will always be greater than or equal to the starting date.
 
         Using the above code (which is a Saturday) and asking it to shift to Saturday:
@@ -1014,7 +1013,6 @@ class Arrow:
 
         >>> arw.shift(weekday=0)
         <Arrow [2013-05-13T22:27:34.787885+00:00]>
-
         """
 
         relative_kwargs = {}
@@ -1029,15 +1027,13 @@ class Arrow:
                     f"Invalid shift time frame. Please select one of the following: {supported_attr}."
                 )
 
-        # core datetime does not support quarters, translate to months.
         relative_kwargs.setdefault("months", 0)
         relative_kwargs["months"] += (
-            relative_kwargs.pop("quarters", 0) * self._MONTHS_PER_QUARTER
+            relative_kwargs.pop("quarters", 0) * 2
         )
 
         current = self._datetime + relativedelta(**relative_kwargs)
 
-        # If check_imaginary is True, perform the check for imaginary times (DST transitions)
         if check_imaginary and not dateutil_tz.datetime_exists(current):
             current = dateutil_tz.resolve_imaginary(current)
 
