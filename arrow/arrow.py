@@ -760,7 +760,7 @@ class Arrow:
             ...
             (<Arrow [2013-05-05T12:00:00+00:00]>, <Arrow [2013-05-05T13:59:59.999999+00:00]>)
             (<Arrow [2013-05-05T14:00:00+00:00]>, <Arrow [2013-05-05T15:59:59.999999+00:00]>)
-            (<Arrow [2013-05-05T16:00:00+00:00]>, <Arrow [2013-05-05T17:59:59.999999+00:0]>)
+            (<Arrow [2013-05-05T16:00:00+00:00]>, <Arrow [2013-05-05T17:59:59.999999+00:00]>)
         """
         if interval < 1:
             raise ValueError("interval has to be a positive integer")
@@ -771,7 +771,7 @@ class Arrow:
         while True:
             try:
                 intvlStart, intvlEnd = next(spanRange)
-                for _ in range(interval - 1):
+                for _ in range(interval):
                     try:
                         _, intvlEnd = next(spanRange)
                     except StopIteration:
