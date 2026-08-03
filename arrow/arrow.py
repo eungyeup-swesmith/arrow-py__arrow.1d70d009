@@ -1178,7 +1178,7 @@ class Arrow:
 
         try:
             if granularity == "auto":
-                if diff < 10:
+                if diff <= 10:
                     return locale.describe("now", only_distance=only_distance)
 
                 if diff < self._SECS_PER_MINUTE:
@@ -1215,7 +1215,6 @@ class Arrow:
                 elif diff < self._SECS_PER_MONTH * 2:
                     return locale.describe("month", sign, only_distance=only_distance)
                 elif diff < self._SECS_PER_YEAR:
-                    # TODO revisit for humanization during leap years
                     self_months = self._datetime.year * 12 + self._datetime.month
                     other_months = dt.year * 12 + dt.month
 
@@ -1232,7 +1231,7 @@ class Arrow:
                     return locale.describe("years", years, only_distance=only_distance)
 
             elif isinstance(granularity, str):
-                granularity = cast(TimeFrameLiteral, granularity)  # type: ignore[assignment]
+                granularity = cast(TimeFrameLiteral, granularity)
 
                 if granularity == "second":
                     delta = sign * float(delta_second)
@@ -1259,7 +1258,7 @@ class Arrow:
                     )
 
                 if trunc(abs(delta)) != 1:
-                    granularity += "s"  # type: ignore[assignment]
+                    granularity += "s"
                 return locale.describe(granularity, delta, only_distance=only_distance)
 
             else:
