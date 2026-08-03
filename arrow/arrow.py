@@ -649,8 +649,8 @@ class Arrow:
             ``start``'s timezone, or UTC if ``start`` is naive.
         :param limit: (optional) A maximum number of tuples to return.
         :param bounds: (optional) a ``str`` of either '()', '(]', '[)', or '[]' that specifies
-            whether to include or exclude the start and end values in each span in the range. '(' excludes
-            the start, '[' includes the start, ')' excludes the end, and ']' includes the end.
+            whether to include or exclude the start and end values in each span in the range.
+            '(' excludes the start, '[' includes the start, ')' excludes the end, and ']' includes the end.
             If the bounds are not specified, the default bound '[)' is used.
         :param exact: (optional) whether to have the first timespan start exactly
             at the time specified by ``start`` and the final span truncated
@@ -661,8 +661,8 @@ class Arrow:
         the start.  Call with both to cap a range at a maximum # of results.
 
         **NOTE**: ``tz`` internally **replaces** the timezones of both ``start`` and ``end`` before
-        iterating.  As such, either call with naive objects and ``tz``, or aware objects from the
-        same timezone and no ``tz``.
+        iterating.  As such, either call with naive objects and ``tz``, or aware objects from
+        the same timezone and no ``tz``.
 
         Supported frame values: year, quarter, month, week, day, hour, minute, second, microsecond.
 
@@ -673,28 +673,13 @@ class Arrow:
 
         **NOTE**: Unlike Python's ``range``, ``end`` will *always* be included in the returned
         iterator of timespans.
-
-        Usage:
-
-            >>> start = datetime(2013, 5, 5, 12, 30)
-            >>> end = datetime(2013, 5, 5, 17, 15)
-            >>> for r in arrow.Arrow.span_range('hour', start, end):
-            ...     print(r)
-            ...
-            (<Arrow [2013-05-05T12:00:00+00:00]>, <Arrow [2013-05-05T12:59:59.999999+00:00]>)
-            (<Arrow [2013-05-05T13:00:00+00:00]>, <Arrow [2013-05-05T13:59:59.999999+00:00]>)
-            (<Arrow [2013-05-05T14:00:00+00:00]>, <Arrow [2013-05-05T14:59:59.999999+00:00]>)
-            (<Arrow [2013-05-05T15:00:00+00:00]>, <Arrow [2013-05-05T15:59:59.999999+00:00]>)
-            (<Arrow [2013-05-05T16:00:00+00:00]>, <Arrow [2013-05-05T16:59:59.999999+00:00]>)
-            (<Arrow [2013-05-05T17:00:00+00:00]>, <Arrow [2013-05-05T17:59:59.999999+00:00]>)
-
         """
 
         tzinfo = cls._get_tzinfo(start.tzinfo if tz is None else tz)
         start = cls.fromdatetime(start, tzinfo).span(frame, exact=exact)[0]
         end = cls.fromdatetime(end, tzinfo)
         _range = cls.range(frame, start, end, tz, limit)
-        if not exact:
+        if exact:
             for r in _range:
                 yield r.span(frame, bounds=bounds, exact=exact)
 
