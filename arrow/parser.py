@@ -753,12 +753,6 @@ class DateTimeParser:
                 )
 
             date_string = f"{_year}-{day_of_year}"
-            try:
-                dt = datetime.strptime(date_string, "%Y-%j")
-            except ValueError:
-                raise ParserError(
-                    f"The provided day of year {day_of_year!r} is invalid."
-                )
 
             parts["year"] = dt.year
             parts["month"] = dt.month
