@@ -847,13 +847,6 @@ class DateTimeParser:
         """
         _datetime: Optional[datetime] = None
 
-        for fmt in formats:
-            try:
-                _datetime = self.parse(string, fmt)
-                break
-            except ParserMatchError:
-                pass
-
         if _datetime is None:
             supported_formats = ", ".join(formats)
             raise ParserError(
