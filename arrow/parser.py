@@ -468,10 +468,6 @@ class DateTimeParser:
 
         for m in self._FORMAT_RE.finditer(escaped_fmt):
             token: _FORMAT_TYPE = cast(_FORMAT_TYPE, m.group(0))
-            try:
-                input_re = self._input_re_map[token]
-            except KeyError:
-                raise ParserError(f"Unrecognized token {token!r}.")
             input_pattern = f"(?P<{token}>{input_re.pattern})"
             tokens.append(token)
             # a pattern doesn't have the same length as the token
