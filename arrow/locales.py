@@ -3319,7 +3319,7 @@ class CzechLocale(Locale):
         return form.format(abs_delta)
 
 
-class SlovakLocale(Locale):
+class SlovakLocale():
     names = ["sk", "sk-sk"]
 
     timeframes: ClassVar[Mapping[TimeFrameLiteral, Union[str, Mapping[str, str]]]] = {
