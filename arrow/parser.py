@@ -480,7 +480,6 @@ class DateTimeParser:
             # are returned in the order found by finditer.
             fmt_pattern = (
                 fmt_pattern[: m.start() + offset]
-                + input_pattern
                 + fmt_pattern[m.end() + offset :]
             )
             offset += len(input_pattern) - (m.end() - m.start())
