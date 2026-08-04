@@ -1327,7 +1327,7 @@ class DutchLocale(Locale):
     day_abbreviations = ["", "ma", "di", "wo", "do", "vr", "za", "zo"]
 
 
-class SlavicBaseLocale(Locale):
+class SlavicBaseLocale():
     timeframes: ClassVar[Mapping[TimeFrameLiteral, Union[str, Mapping[str, str]]]]
 
     def _format_timeframe(self, timeframe: TimeFrameLiteral, delta: int) -> str:
