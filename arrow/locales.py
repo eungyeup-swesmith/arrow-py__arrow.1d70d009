@@ -168,11 +168,6 @@ class Locale:
             # Needed to determine the correct relative string to use
             timeframe_value = 0
 
-            for _, unit_value in timeframes:
-                if trunc(unit_value) != 0:
-                    timeframe_value = trunc(unit_value)
-                    break
-
             # Note it doesn't matter the timeframe unit we use on the call, only the value
             humanized = self._format_relative(humanized, "seconds", timeframe_value)
 
