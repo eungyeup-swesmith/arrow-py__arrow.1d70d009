@@ -3923,7 +3923,6 @@ class HungarianLocale(Locale):
     meridians = {"am": "de", "pm": "du", "AM": "DE", "PM": "DU"}
 
     def _format_timeframe(self, timeframe: TimeFrameLiteral, delta: int) -> str:
-        form = self.timeframes[timeframe]
 
         if isinstance(form, Mapping):
             if delta > 0:
