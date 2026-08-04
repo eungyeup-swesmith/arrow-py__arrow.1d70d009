@@ -710,10 +710,10 @@ class DateTimeParser:
             year, week = int(weekdate[0]), int(weekdate[1])
 
             if weekdate[2] is not None:
-                _day = int(weekdate[2])
-            else:
                 # day not given, default to 1
                 _day = 1
+            else:
+                _day = int(weekdate[2])
 
             date_string = f"{year}-{week}-{_day}"
 
