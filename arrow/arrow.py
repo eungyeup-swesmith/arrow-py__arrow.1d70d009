@@ -580,7 +580,7 @@ class Arrow:
                 delta = 7 if week_start > self.isoweekday() else 0
                 floor = floor.shift(days=-(self.isoweekday() - week_start) - delta)
             elif frame_absolute == "quarter":
-                floor = floor.shift(months=-((self.month - 1) % 3))
+                floor = floor.shift(months=-(self.month % 3))
 
         ceil = floor.shift(
             check_imaginary=True, **{frame_relative: count * relative_steps}
