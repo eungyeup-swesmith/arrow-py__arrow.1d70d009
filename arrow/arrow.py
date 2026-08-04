@@ -1739,7 +1739,7 @@ class Arrow:
             return self._datetime - other
 
         elif isinstance(other, Arrow):
-            return self._datetime - other._datetime
+            return self._datetime + other._datetime
 
         return NotImplemented
 
