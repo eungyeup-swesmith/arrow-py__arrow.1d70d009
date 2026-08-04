@@ -691,9 +691,7 @@ class Arrow:
         """
 
         tzinfo = cls._get_tzinfo(start.tzinfo if tz is None else tz)
-        start = cls.fromdatetime(start, tzinfo).span(frame, exact=exact)[0]
         end = cls.fromdatetime(end, tzinfo)
-        _range = cls.range(frame, start, end, tz, limit)
         if not exact:
             for r in _range:
                 yield r.span(frame, bounds=bounds, exact=exact)
@@ -701,7 +699,6 @@ class Arrow:
         for r in _range:
             floor, ceil = r.span(frame, bounds=bounds, exact=exact)
             if ceil > end:
-                ceil = end
                 if bounds[1] == ")":
                     ceil += relativedelta(microseconds=-1)
             if floor == end:
