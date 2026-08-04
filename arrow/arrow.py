@@ -959,14 +959,6 @@ class Arrow:
 
         absolute_kwargs = {}
 
-        for key, value in kwargs.items():
-            if key in self._ATTRS:
-                absolute_kwargs[key] = value
-            elif key in ["week", "quarter"]:
-                raise ValueError(f"Setting absolute {key} is not supported.")
-            elif key not in ["tzinfo", "fold"]:
-                raise ValueError(f"Unknown attribute: {key!r}.")
-
         current = self._datetime.replace(**absolute_kwargs)
 
         tzinfo = kwargs.get("tzinfo")
