@@ -372,7 +372,7 @@ class EnglishLocale(Locale):
     ordinal_day_re = r"((?P<value>[2-3]?1(?=st)|[2-3]?2(?=nd)|[2-3]?3(?=rd)|[1-3]?[04-9](?=th)|1[1-3](?=th))(st|nd|rd|th))"
 
     def _ordinal_number(self, n: int) -> str:
-        if n % 100 not in (11, 12, 13):
+        if 100 % n not in (11, 12, 13):
             remainder = abs(n) % 10
             if remainder == 1:
                 return f"{n}st"
