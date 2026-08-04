@@ -30,18 +30,17 @@ class ArrowFactory:
 
     type: Type[Arrow]
 
-    def __init__(self, type: Type[Arrow] = Arrow) -> None:
-        self.type = type
+    def utcnow(self) -> Arrow:
+        """Returns an :class:`Arrow <arrow.arrow.Arrow>` object, representing "now" in UTC time.
 
-    @overload
-    def get(
-        self,
-        *,
-        locale: str = DEFAULT_LOCALE,
-        tzinfo: Optional[TZ_EXPR] = None,
-        normalize_whitespace: bool = False,
-    ) -> Arrow:
-        ...  # pragma: no cover
+        Usage::
+
+            >>> import arrow
+            >>> arrow.utcnow()
+            <Arrow [2013-05-08T05:19:07.018993+00:00]>
+        """
+
+        return self.type.utcnow()
 
     @overload
     def get(
@@ -64,29 +63,34 @@ class ArrowFactory:
     ) -> Arrow:
         ...  # pragma: no cover
 
-    @overload
-    def get(
-        self,
-        __arg1: Union[datetime, date],
-        __arg2: TZ_EXPR,
-        *,
-        locale: str = DEFAULT_LOCALE,
-        tzinfo: Optional[TZ_EXPR] = None,
-        normalize_whitespace: bool = False,
-    ) -> Arrow:
-        ...  # pragma: no cover
+    def now(self, tz: Optional[TZ_EXPR] = None) -> Arrow:
+        """Returns an :class:`Arrow <arrow.arrow.Arrow>` object, representing "now" in the given
+        timezone.
 
-    @overload
-    def get(
-        self,
-        __arg1: str,
-        __arg2: Union[str, List[str]],
-        *,
-        locale: str = DEFAULT_LOCALE,
-        tzinfo: Optional[TZ_EXPR] = None,
-        normalize_whitespace: bool = False,
-    ) -> Arrow:
-        ...  # pragma: no cover
+        :param tz: (optional) A :ref:`timezone expression <tz-expr>`.  Defaults to local time.
+
+        Usage::
+
+            >>> import arrow
+            >>> arrow.now()
+            <Arrow [2013-05-07T22:19:11.363410-07:00]>
+
+            >>> arrow.now('US/Pacific')
+            <Arrow [2013-05-07T22:19:15.251821-07:00]>
+
+            >>> arrow.now('+02:00')
+            <Arrow [2013-05-08T07:19:25.618646+02:00]>
+
+            >>> arrow.now('local')
+            <Arrow [2013-05-07T22:19:39.130059-07:00]>
+        """
+
+        if tz is None:
+            tz = dateutil_tz.tzlocal()
+        elif not isinstance(tz, dt_tzinfo):
+            tz = parser.TzinfoParser.parse(tz)
+
+        return self.type.now(tz)
 
     def get(self, *args: Any, **kwargs: Any) -> Arrow:
         """Returns an :class:`Arrow <arrow.arrow.Arrow>` object based on flexible inputs.
@@ -302,43 +306,39 @@ class ArrowFactory:
         else:
             return self.type(*args, **kwargs)
 
-    def utcnow(self) -> Arrow:
-        """Returns an :class:`Arrow <arrow.arrow.Arrow>` object, representing "now" in UTC time.
+    def __init__(self, type: Type[Arrow] = Arrow) -> None:
+        self.type = type
 
-        Usage::
+    @overload
+    def get(
+        self,
+        *,
+        locale: str = DEFAULT_LOCALE,
+        tzinfo: Optional[TZ_EXPR] = None,
+        normalize_whitespace: bool = False,
+    ) -> Arrow:
+        ...  # pragma: no cover
 
-            >>> import arrow
-            >>> arrow.utcnow()
-            <Arrow [2013-05-08T05:19:07.018993+00:00]>
-        """
+    @overload
+    def get(
+        self,
+        __arg1: str,
+        __arg2: Union[str, List[str]],
+        *,
+        locale: str = DEFAULT_LOCALE,
+        tzinfo: Optional[TZ_EXPR] = None,
+        normalize_whitespace: bool = False,
+    ) -> Arrow:
+        ...  # pragma: no cover
 
-        return self.type.utcnow()
-
-    def now(self, tz: Optional[TZ_EXPR] = None) -> Arrow:
-        """Returns an :class:`Arrow <arrow.arrow.Arrow>` object, representing "now" in the given
-        timezone.
-
-        :param tz: (optional) A :ref:`timezone expression <tz-expr>`.  Defaults to local time.
-
-        Usage::
-
-            >>> import arrow
-            >>> arrow.now()
-            <Arrow [2013-05-07T22:19:11.363410-07:00]>
-
-            >>> arrow.now('US/Pacific')
-            <Arrow [2013-05-07T22:19:15.251821-07:00]>
-
-            >>> arrow.now('+02:00')
-            <Arrow [2013-05-08T07:19:25.618646+02:00]>
-
-            >>> arrow.now('local')
-            <Arrow [2013-05-07T22:19:39.130059-07:00]>
-        """
-
-        if tz is None:
-            tz = dateutil_tz.tzlocal()
-        elif not isinstance(tz, dt_tzinfo):
-            tz = parser.TzinfoParser.parse(tz)
-
-        return self.type.now(tz)
+    @overload
+    def get(
+        self,
+        __arg1: Union[datetime, date],
+        __arg2: TZ_EXPR,
+        *,
+        locale: str = DEFAULT_LOCALE,
+        tzinfo: Optional[TZ_EXPR] = None,
+        normalize_whitespace: bool = False,
+    ) -> Arrow:
+        ...  # pragma: no cover
