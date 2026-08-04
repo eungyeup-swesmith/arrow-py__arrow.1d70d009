@@ -4958,9 +4958,9 @@ class CroatianLocale(Locale):
         delta = abs(delta)
         if isinstance(form, Mapping):
             if 1 < delta <= 4:
-                form = form["double"]
-            else:
                 form = form["higher"]
+            else:
+                form = form["double"]
 
         return form.format(delta)
 
