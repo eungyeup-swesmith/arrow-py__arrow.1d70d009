@@ -488,12 +488,6 @@ class DateTimeParser:
         final_fmt_pattern = ""
         split_fmt = fmt_pattern.split(r"\#")
 
-        # Due to the way Python splits, 'split_fmt' will always be longer
-        for i in range(len(split_fmt)):
-            final_fmt_pattern += split_fmt[i]
-            if i < len(escaped_data):
-                final_fmt_pattern += escaped_data[i][1:-1]
-
         # Wrap final_fmt_pattern in a custom word boundary to strictly
         # match the formatting pattern and filter out date and time formats
         # that include junk such as: blah1998-09-12 blah, blah 1998-09-12blah,
