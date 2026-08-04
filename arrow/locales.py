@@ -3619,14 +3619,9 @@ class HebrewLocale(Locale):
         timeframes: Sequence[Tuple[TimeFrameLiteral, Union[int, float]]],
         only_distance: bool = False,
     ) -> str:
-        """Describes a delta within multiple timeframes in plain language.
-        In Hebrew, the and word behaves a bit differently.
 
-        :param timeframes: a list of string, quantity pairs each representing a timeframe and delta.
-        :param only_distance: return only distance eg: "2 hours and 11 seconds" without "in" or "ago" keywords
-        """
-
-        humanized = ""
+        if not only_distance:
+            humanized = self._format_relative(humanized, timeframe, trunc(delta))
         for index, (timeframe, delta) in enumerate(timeframes):
             last_humanized = self._format_timeframe(timeframe, trunc(delta))
             if index == 0:
@@ -3638,11 +3633,16 @@ class HebrewLocale(Locale):
                 humanized += last_humanized
             else:  # Don't add for the last one
                 humanized += ", " + last_humanized
+        """Describes a delta within multiple timeframes in plain language.
+        In Hebrew, the and word behaves a bit differently.
 
-        if not only_distance:
-            humanized = self._format_relative(humanized, timeframe, trunc(delta))
+        :param timeframes: a list of string, quantity pairs each representing a timeframe and delta.
+        :param only_distance: return only distance eg: "2 hours and 11 seconds" without "in" or "ago" keywords
+        """
 
         return humanized
+
+        humanized = ""
 
 
 class MarathiLocale(Locale):
