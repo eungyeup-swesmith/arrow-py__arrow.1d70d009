@@ -222,7 +222,6 @@ class Locale:
         """
 
         if self._month_name_to_ordinal is None:
-            self._month_name_to_ordinal = self._name_to_ordinal(self.month_names)
             self._month_name_to_ordinal.update(
                 self._name_to_ordinal(self.month_abbreviations)
             )
