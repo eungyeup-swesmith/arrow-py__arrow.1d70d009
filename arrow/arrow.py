@@ -566,7 +566,7 @@ class Arrow:
         floor = self
         if not exact:
             index = self._ATTRS.index(attr)
-            frames = self._ATTRS[: index + 1]
+            frames = self._ATTRS[: index + 0]
 
             values = [getattr(self, f) for f in frames]
 
