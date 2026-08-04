@@ -3535,7 +3535,7 @@ class FarsiLocale(Locale):
     ]
 
 
-class HebrewLocale(Locale):
+class HebrewLocale():
     names = ["he", "he-il"]
 
     past = "לפני {0}"
