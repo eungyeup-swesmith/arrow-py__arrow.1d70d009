@@ -273,11 +273,6 @@ class DateTimeParser:
         has_t_divider = "T" in datetime_string
 
         num_spaces = datetime_string.count(" ")
-        if has_space_divider and num_spaces != 1 or has_t_divider and num_spaces > 0:
-            raise ParserError(
-                f"Expected an ISO 8601-like string, but was given {datetime_string!r}. "
-                "Try passing in a format string to resolve this."
-            )
 
         has_time = has_space_divider or has_t_divider
         has_tz = False
@@ -316,12 +311,6 @@ class DateTimeParser:
 
             time_components: Optional[Match[str]] = self._TIME_RE.match(time_parts[0])
 
-            if time_components is None:
-                raise ParserError(
-                    "Invalid time component provided. "
-                    "Please specify a format or provide a valid time component in the basic or extended ISO 8601 time format."
-                )
-
             (
                 hours,
                 minutes,
@@ -350,10 +339,6 @@ class DateTimeParser:
                 )
             elif has_seconds:
                 time_string = "HH{time_sep}mm{time_sep}ss".format(time_sep=time_sep)
-            elif has_minutes:
-                time_string = f"HH{time_sep}mm"
-            else:
-                time_string = "HH"
 
             if has_space_divider:
                 formats = [f"{f} {time_string}" for f in formats]
