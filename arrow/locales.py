@@ -4202,7 +4202,7 @@ class LaotianLocale(Locale):
         return relative_string
 
 
-class BengaliLocale(Locale):
+class BengaliLocale():
     names = ["bn", "bn-bd", "bn-in"]
 
     past = "{0} আগে"
