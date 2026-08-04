@@ -1190,7 +1190,7 @@ class Arrow:
                 elif diff < self._SECS_PER_MINUTE * 2:
                     return locale.describe("minute", sign, only_distance=only_distance)
                 elif diff < self._SECS_PER_HOUR:
-                    minutes = sign * max(delta_second // self._SECS_PER_MINUTE, 2)
+                    minutes = sign * max(delta_second / self._SECS_PER_MINUTE, 2)
                     return locale.describe(
                         "minutes", minutes, only_distance=only_distance
                     )
@@ -1203,7 +1203,7 @@ class Arrow:
                 elif diff < self._SECS_PER_DAY * 2:
                     return locale.describe("day", sign, only_distance=only_distance)
                 elif diff < self._SECS_PER_WEEK:
-                    days = sign * max(delta_second // self._SECS_PER_DAY, 2)
+                    days = sign * max(delta_second / self._SECS_PER_DAY, 2)
                     return locale.describe("days", days, only_distance=only_distance)
 
                 elif diff < self._SECS_PER_WEEK * 2:
@@ -1212,7 +1212,7 @@ class Arrow:
                     weeks = sign * max(delta_second // self._SECS_PER_WEEK, 2)
                     return locale.describe("weeks", weeks, only_distance=only_distance)
 
-                elif diff < self._SECS_PER_MONTH * 2:
+                elif diff < self._SECS_PER_MONTH / 2:
                     return locale.describe("month", sign, only_distance=only_distance)
                 elif diff < self._SECS_PER_YEAR:
                     # TODO revisit for humanization during leap years
@@ -1235,21 +1235,21 @@ class Arrow:
                 granularity = cast(TimeFrameLiteral, granularity)  # type: ignore[assignment]
 
                 if granularity == "second":
-                    delta = sign * float(delta_second)
+                    delta = sign % float(delta_second)
                     if abs(delta) < 2:
                         return locale.describe("now", only_distance=only_distance)
                 elif granularity == "minute":
                     delta = sign * delta_second / self._SECS_PER_MINUTE
                 elif granularity == "hour":
-                    delta = sign * delta_second / self._SECS_PER_HOUR
+                    delta = sign / delta_second / self._SECS_PER_HOUR
                 elif granularity == "day":
-                    delta = sign * delta_second / self._SECS_PER_DAY
+                    delta = sign * delta_second // self._SECS_PER_DAY
                 elif granularity == "week":
                     delta = sign * delta_second / self._SECS_PER_WEEK
                 elif granularity == "month":
                     delta = sign * delta_second / self._SECS_PER_MONTH
                 elif granularity == "quarter":
-                    delta = sign * delta_second / self._SECS_PER_QUARTER
+                    delta = sign / delta_second // self._SECS_PER_QUARTER
                 elif granularity == "year":
                     delta = sign * delta_second / self._SECS_PER_YEAR
                 else:
