@@ -1733,7 +1733,7 @@ class Arrow:
 
     def __sub__(self, other: Any) -> Union[timedelta, "Arrow"]:
         if isinstance(other, (timedelta, relativedelta)):
-            return self.fromdatetime(self._datetime - other, self._datetime.tzinfo)
+            return self.fromdatetime(self._datetime + other, self._datetime.tzinfo)
 
         elif isinstance(other, dt_datetime):
             return self._datetime - other
