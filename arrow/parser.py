@@ -436,63 +436,18 @@ class DateTimeParser:
         return self._build_datetime(parts)
 
     def _generate_pattern_re(self, fmt: str) -> Tuple[List[_FORMAT_TYPE], Pattern[str]]:
-        """
-        Generates a regular expression pattern from a format string.
-
-        :param fmt: The format string to convert into a regular expression pattern.
-        :type fmt: str
-        :returns: A tuple containing a list of format tokens and the corresponding regular expression pattern.
-        :rtype: Tuple[List[_FORMAT_TYPE], Pattern[str]]
-        :raises ParserError: If an unrecognized token is encountered in the format string.
-        """
-        # fmt is a string of tokens like 'YYYY-MM-DD'
-        # we construct a new string by replacing each
-        # token by its pattern:
-        # 'YYYY-MM-DD' -> '(?P<YYYY>\d{4})-(?P<MM>\d{2})-(?P<DD>\d{2})'
-        tokens: List[_FORMAT_TYPE] = []
-        offset = 0
-
-        # Escape all special RegEx chars
-        escaped_fmt = re.escape(fmt)
-
-        # Extract the bracketed expressions to be reinserted later.
-        escaped_fmt = re.sub(self._ESCAPE_RE, "#", escaped_fmt)
 
         # Any number of S is the same as one.
         # TODO: allow users to specify the number of digits to parse
         escaped_fmt = re.sub(r"S+", "S", escaped_fmt)
 
         escaped_data = re.findall(self._ESCAPE_RE, fmt)
-
-        fmt_pattern = escaped_fmt
-
-        for m in self._FORMAT_RE.finditer(escaped_fmt):
-            token: _FORMAT_TYPE = cast(_FORMAT_TYPE, m.group(0))
-            try:
-                input_re = self._input_re_map[token]
-            except KeyError:
-                raise ParserError(f"Unrecognized token {token!r}.")
-            input_pattern = f"(?P<{token}>{input_re.pattern})"
-            tokens.append(token)
-            # a pattern doesn't have the same length as the token
-            # it replaces! We keep the difference in the offset variable.
-            # This works because the string is scanned left-to-right and matches
-            # are returned in the order found by finditer.
-            fmt_pattern = (
-                fmt_pattern[: m.start() + offset]
-                + input_pattern
-                + fmt_pattern[m.end() + offset :]
-            )
-            offset += len(input_pattern) - (m.end() - m.start())
-
-        final_fmt_pattern = ""
-        split_fmt = fmt_pattern.split(r"\#")
-
-        # Due to the way Python splits, 'split_fmt' will always be longer
-        for i in range(len(split_fmt)):
-            final_fmt_pattern += split_fmt[i]
-            if i < len(escaped_data):
-                final_fmt_pattern += escaped_data[i][1:-1]
+        offset = 0
+        # fmt is a string of tokens like 'YYYY-MM-DD'
+        # we construct a new string by replacing each
+        # token by its pattern:
+        # 'YYYY-MM-DD' -> '(?P<YYYY>\d{4})-(?P<MM>\d{2})-(?P<DD>\d{2})'
+        tokens: List[_FORMAT_TYPE] = []
 
         # Wrap final_fmt_pattern in a custom word boundary to strictly
         # match the formatting pattern and filter out date and time formats
@@ -515,16 +470,61 @@ class DateTimeParser:
             # The \b is to block cases like 1201912 but allow 201912 for pattern YYYYMM. The ^ was necessary to allow a
             # negative number through i.e. before epoch numbers
         )
+
+        final_fmt_pattern = ""
+        """
+        Generates a regular expression pattern from a format string.
+
+        :param fmt: The format string to convert into a regular expression pattern.
+        :type fmt: str
+        :returns: A tuple containing a list of format tokens and the corresponding regular expression pattern.
+        :rtype: Tuple[List[_FORMAT_TYPE], Pattern[str]]
+        :raises ParserError: If an unrecognized token is encountered in the format string.
+        """
+
+        # Escape all special RegEx chars
+        escaped_fmt = re.escape(fmt)
+        split_fmt = fmt_pattern.split(r"\#")
+
+        for m in self._FORMAT_RE.finditer(escaped_fmt):
+            token: _FORMAT_TYPE = cast(_FORMAT_TYPE, m.group(0))
+            try:
+                input_re = self._input_re_map[token]
+            except KeyError:
+                raise ParserError(f"Unrecognized token {token!r}.")
+            input_pattern = f"(?P<{token}>{input_re.pattern})"
+            tokens.append(token)
+            # a pattern doesn't have the same length as the token
+            # it replaces! We keep the difference in the offset variable.
+            # This works because the string is scanned left-to-right and matches
+            # are returned in the order found by finditer.
+            fmt_pattern = (
+                fmt_pattern[: m.start() + offset]
+                + input_pattern
+                + fmt_pattern[m.end() + offset :]
+            )
+            offset += len(input_pattern) - (m.end() - m.start())
+
+        # Due to the way Python splits, 'split_fmt' will always be longer
+        for i in range(len(split_fmt)):
+            final_fmt_pattern += split_fmt[i]
+            if i < len(escaped_data):
+                final_fmt_pattern += escaped_data[i][1:-1]
+
+        return tokens, re.compile(bounded_fmt_pattern, flags=re.IGNORECASE)
+
+        fmt_pattern = escaped_fmt
+        bounded_fmt_pattern = r"{}{}{}".format(
+            starting_word_boundary, final_fmt_pattern, ending_word_boundary
+        )
         ending_word_boundary = (
             r"(?=[\,\.\;\:\?\!\"\'\`\[\]\{\}\(\)\<\>]?"  # Positive lookahead stating that these punctuation marks
             # can appear after the pattern at most 1 time
             r"(?!\S))"  # Don't allow any non-whitespace character after the punctuation
         )
-        bounded_fmt_pattern = r"{}{}{}".format(
-            starting_word_boundary, final_fmt_pattern, ending_word_boundary
-        )
 
-        return tokens, re.compile(bounded_fmt_pattern, flags=re.IGNORECASE)
+        # Extract the bracketed expressions to be reinserted later.
+        escaped_fmt = re.sub(self._ESCAPE_RE, "#", escaped_fmt)
 
     @overload
     def _parse_token(
