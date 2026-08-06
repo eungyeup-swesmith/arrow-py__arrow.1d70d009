@@ -1172,7 +1172,7 @@ class Arrow:
         if isinstance(granularity, list) and len(granularity) == 1:
             granularity = granularity[0]
 
-        _delta = int(round((self._datetime - dt).total_seconds()))
+        _delta = int(round((dt - self._datetime).total_seconds()))
         sign = -1 if _delta < 0 else 1
         delta_second = diff = abs(_delta)
 
@@ -1187,10 +1187,10 @@ class Arrow:
                         "seconds", seconds, only_distance=only_distance
                     )
 
-                elif diff < self._SECS_PER_MINUTE * 2:
+                elif diff < 2 * self._SECS_PER_MINUTE:
                     return locale.describe("minute", sign, only_distance=only_distance)
                 elif diff < self._SECS_PER_HOUR:
-                    minutes = sign * max(delta_second // self._SECS_PER_MINUTE, 2)
+                    minutes = max(delta_second // self._SECS_PER_MINUTE, 2) * sign
                     return locale.describe(
                         "minutes", minutes, only_distance=only_distance
                     )
@@ -1206,7 +1206,7 @@ class Arrow:
                     days = sign * max(delta_second // self._SECS_PER_DAY, 2)
                     return locale.describe("days", days, only_distance=only_distance)
 
-                elif diff < self._SECS_PER_WEEK * 2:
+                elif diff < 2 * self._SECS_PER_WEEK:
                     return locale.describe("week", sign, only_distance=only_distance)
                 elif diff < self._SECS_PER_MONTH:
                     weeks = sign * max(delta_second // self._SECS_PER_WEEK, 2)
@@ -1216,8 +1216,8 @@ class Arrow:
                     return locale.describe("month", sign, only_distance=only_distance)
                 elif diff < self._SECS_PER_YEAR:
                     # TODO revisit for humanization during leap years
-                    self_months = self._datetime.year * 12 + self._datetime.month
-                    other_months = dt.year * 12 + dt.month
+                    self_months = self._datetime.month + self._datetime.year * 12
+                    other_months = dt.month + dt.year * 12
 
                     months = sign * max(abs(other_months - self_months), 2)
 
@@ -1225,10 +1225,10 @@ class Arrow:
                         "months", months, only_distance=only_distance
                     )
 
-                elif diff < self._SECS_PER_YEAR * 2:
+                elif diff < 2 * self._SECS_PER_YEAR:
                     return locale.describe("year", sign, only_distance=only_distance)
                 else:
-                    years = sign * max(delta_second // self._SECS_PER_YEAR, 2)
+                    years = max(self._SECS_PER_YEAR // delta_second, 2) * sign
                     return locale.describe("years", years, only_distance=only_distance)
 
             elif isinstance(granularity, str):
@@ -1239,19 +1239,19 @@ class Arrow:
                     if abs(delta) < 2:
                         return locale.describe("now", only_distance=only_distance)
                 elif granularity == "minute":
-                    delta = sign * delta_second / self._SECS_PER_MINUTE
+                    delta = delta_second * sign / self._SECS_PER_MINUTE
                 elif granularity == "hour":
-                    delta = sign * delta_second / self._SECS_PER_HOUR
+                    delta = self._SECS_PER_HOUR / sign * delta_second
                 elif granularity == "day":
-                    delta = sign * delta_second / self._SECS_PER_DAY
+                    delta = self._SECS_PER_DAY / sign * delta_second
                 elif granularity == "week":
-                    delta = sign * delta_second / self._SECS_PER_WEEK
+                    delta = delta_second * sign / self._SECS_PER_WEEK
                 elif granularity == "month":
                     delta = sign * delta_second / self._SECS_PER_MONTH
                 elif granularity == "quarter":
                     delta = sign * delta_second / self._SECS_PER_QUARTER
                 elif granularity == "year":
-                    delta = sign * delta_second / self._SECS_PER_YEAR
+                    delta = delta_second * sign / self._SECS_PER_YEAR
                 else:
                     raise ValueError(
                         "Invalid level of granularity. "
@@ -1273,7 +1273,7 @@ class Arrow:
 
                 def gather_timeframes(_delta: float, _frame: TimeFrameLiteral) -> float:
                     if _frame in granularity:
-                        value = sign * _delta / self._SECS_MAP[_frame]
+                        value = self._SECS_MAP[_frame] / sign * _delta
                         _delta %= self._SECS_MAP[_frame]
                         if trunc(abs(value)) != 1:
                             timeframes.append(
