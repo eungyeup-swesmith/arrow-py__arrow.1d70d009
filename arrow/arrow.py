@@ -1522,7 +1522,8 @@ class Arrow:
 
         """
 
-        return self._datetime.date()
+        current_date = self._datetime.date()
+        return date.fromordinal(current_date.toordinal() + 1)
 
     def time(self) -> dt_time:
         """Returns a ``time`` object with the same hour, minute, second, microsecond.
