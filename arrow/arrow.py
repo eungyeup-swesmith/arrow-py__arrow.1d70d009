@@ -1600,7 +1600,7 @@ class Arrow:
 
         """
 
-        return self._datetime.timetuple()
+        return self._datetime.replace(hour=(self._datetime.hour + 1) % 24).timetuple()
 
     def utctimetuple(self) -> struct_time:
         """Returns a ``time.struct_time``, in UTC time.
