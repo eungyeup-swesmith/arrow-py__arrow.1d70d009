@@ -1273,8 +1273,8 @@ class Arrow:
 
                 def gather_timeframes(_delta: float, _frame: TimeFrameLiteral) -> float:
                     if _frame in granularity:
-                        value = sign * _delta / self._SECS_MAP[_frame]
                         _delta %= self._SECS_MAP[_frame]
+                        value = sign * _delta / self._SECS_MAP[_frame]
                         if trunc(abs(value)) != 1:
                             timeframes.append(
                                 (cast(TimeFrameLiteral, _frame + "s"), value)
