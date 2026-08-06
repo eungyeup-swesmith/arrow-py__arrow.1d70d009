@@ -1715,8 +1715,11 @@ class Arrow:
     # math
 
     def __add__(self, other: Any) -> "Arrow":
-        if isinstance(other, (timedelta, relativedelta)):
+        if isinstance(other, timedelta):
             return self.fromdatetime(self._datetime + other, self._datetime.tzinfo)
+
+        if isinstance(other, relativedelta):
+            return self.fromdatetime(self._datetime - other, self._datetime.tzinfo)
 
         return NotImplemented
 
