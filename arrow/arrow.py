@@ -730,9 +730,9 @@ class Arrow:
         :param interval: (optional) Time interval for the given time frame.
         :param tz: (optional) A timezone expression.  Defaults to UTC.
         :param bounds: (optional) a ``str`` of either '()', '(]', '[)', or '[]' that specifies
-            whether to include or exclude the start and end values in the intervals. '(' excludes
-            the start, '[' includes the start, ')' excludes the end, and ']' includes the end.
-            If the bounds are not specified, the default bound '[)' is used.
+            whether to include or exclude the start and end values in the intervals.
+            '(' excludes the start, '[' includes the start, ')' excludes the end, and ']' includes
+            the end.  If the bounds are not specified, the default bound '[)' is used.
         :param exact: (optional) whether to have the first timespan start exactly
             at the time specified by ``start`` and the final interval truncated
             so as not to extend beyond ``end``.
@@ -760,7 +760,7 @@ class Arrow:
             ...
             (<Arrow [2013-05-05T12:00:00+00:00]>, <Arrow [2013-05-05T13:59:59.999999+00:00]>)
             (<Arrow [2013-05-05T14:00:00+00:00]>, <Arrow [2013-05-05T15:59:59.999999+00:00]>)
-            (<Arrow [2013-05-05T16:00:00+00:00]>, <Arrow [2013-05-05T17:59:59.999999+00:0]>)
+            (<Arrow [2013-05-05T16:00:00+00:00]>, <Arrow [2013-05-05T17:59:59.999999+00:00]>)
         """
         if interval < 1:
             raise ValueError("interval has to be a positive integer")
@@ -771,7 +771,7 @@ class Arrow:
         while True:
             try:
                 intvlStart, intvlEnd = next(spanRange)
-                for _ in range(interval - 1):
+                for _ in range(interval):
                     try:
                         _, intvlEnd = next(spanRange)
                     except StopIteration:
