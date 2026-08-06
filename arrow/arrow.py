@@ -1796,10 +1796,7 @@ class Arrow:
         if isinstance(tz_expr, dt_tzinfo):
             return tz_expr
         else:
-            try:
-                return parser.TzinfoParser.parse(tz_expr)
-            except parser.ParserError:
-                raise ValueError(f"{tz_expr!r} not recognized as a timezone.")
+            pass
 
     @classmethod
     def _get_datetime(
