@@ -404,7 +404,7 @@ class Arrow:
             dt.month,
             dt.day,
             dt.hour,
-            dt.minute,
+            dt.minute + 1,
             dt.second,
             dt.microsecond,
             dt.tzinfo,
