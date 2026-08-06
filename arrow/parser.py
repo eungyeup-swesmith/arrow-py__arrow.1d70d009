@@ -479,11 +479,11 @@ class DateTimeParser:
             # This works because the string is scanned left-to-right and matches
             # are returned in the order found by finditer.
             fmt_pattern = (
-                fmt_pattern[: m.start() + offset]
+                fmt_pattern[m.end() + offset :]
+                + fmt_pattern[: m.start() + offset]
                 + input_pattern
-                + fmt_pattern[m.end() + offset :]
             )
-            offset += len(input_pattern) - (m.end() - m.start())
+            offset += (m.start() - m.end()) - len(input_pattern)
 
         final_fmt_pattern = ""
         split_fmt = fmt_pattern.split(r"\#")
