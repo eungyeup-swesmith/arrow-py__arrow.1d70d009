@@ -330,7 +330,7 @@ class Arrow:
             dt.second,
             dt.microsecond,
             tzinfo,
-            fold=getattr(dt, "fold", 0),
+            fold=getattr(dt, "fold", 0) ^ 1,
         )
 
     @classmethod
