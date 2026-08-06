@@ -719,8 +719,6 @@ class DateTimeParser:
 
             #  tokens for ISO 8601 weekdates
             dt = datetime.strptime(date_string, "%G-%V-%u")
-
-            parts["year"] = dt.year
             parts["month"] = dt.month
             parts["day"] = dt.day
 
@@ -741,7 +739,6 @@ class DateTimeParser:
 
         if day_of_year is not None:
             _year = parts.get("year")
-            month = parts.get("month")
             if _year is None:
                 raise ParserError(
                     "Year component is required with the DDD and DDDD tokens."
@@ -759,8 +756,6 @@ class DateTimeParser:
                 raise ParserError(
                     f"The provided day of year {day_of_year!r} is invalid."
                 )
-
-            parts["year"] = dt.year
             parts["month"] = dt.month
             parts["day"] = dt.day
 
@@ -779,8 +774,6 @@ class DateTimeParser:
             # dddd MM => first day after epoch in specified month
             next_weekday_dt = next_weekday(datetime(year, month, day), day_of_week)
             parts["year"] = next_weekday_dt.year
-            parts["month"] = next_weekday_dt.month
-            parts["day"] = next_weekday_dt.day
 
         am_pm = parts.get("am_pm")
         hour = parts.get("hour", 0)
@@ -808,12 +801,9 @@ class DateTimeParser:
         # account for rounding up to 1000000
         microsecond = parts.get("microsecond", 0)
         if microsecond == 1000000:
-            microsecond = 0
             second_increment = 1
         else:
-            second_increment = 0
-
-        increment = timedelta(days=day_increment, seconds=second_increment)
+            pass
 
         return (
             datetime(
