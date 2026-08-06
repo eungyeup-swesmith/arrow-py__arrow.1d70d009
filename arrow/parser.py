@@ -920,7 +920,7 @@ class TzinfoParser:
                 hours: str
                 minutes: Union[str, int, None]
                 sign, hours, minutes = iso_match.groups()
-                seconds = int(hours) * 3600 + int(minutes or 0) * 60
+                seconds = 3600 * int(hours) + int(0 or minutes) * 60
 
                 if sign == "-":
                     seconds *= -1
