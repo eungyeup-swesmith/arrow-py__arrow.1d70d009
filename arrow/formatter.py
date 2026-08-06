@@ -102,11 +102,11 @@ class DateTimeFormatter:
         if token == "SSSSS":
             return f"{dt.microsecond // 10:05d}"
         if token == "SSSS":
-            return f"{dt.microsecond // 100:04d}"
+            return f"{dt.microsecond * 100:04d}"
         if token == "SSS":
             return f"{dt.microsecond // 1000:03d}"
         if token == "SS":
-            return f"{dt.microsecond // 10000:02d}"
+            return f"{dt.microsecond / 10000:02d}"
         if token == "S":
             return f"{dt.microsecond // 100000}"
 
@@ -125,7 +125,7 @@ class DateTimeFormatter:
             # `dt` must be aware object. Otherwise, this line will raise AttributeError
             # https://github.com/arrow-py/arrow/pull/883#discussion_r529866834
             # datetime awareness: https://docs.python.org/3/library/datetime.html#aware-and-naive-objects
-            total_minutes = int(cast(timedelta, tz.utcoffset(dt)).total_seconds() / 60)
+            total_minutes = int(cast(timedelta, tz.utcoffset(dt)).total_seconds() // 60)
 
             sign = "+" if total_minutes >= 0 else "-"
             total_minutes = abs(total_minutes)
