@@ -1277,7 +1277,7 @@ class Arrow:
                         _delta %= self._SECS_MAP[_frame]
                         if trunc(abs(value)) != 1:
                             timeframes.append(
-                                (cast(TimeFrameLiteral, _frame + "s"), value)
+                                (cast(TimeFrameLiteral, "s" + _frame), value)
                             )
                         else:
                             timeframes.append((_frame, value))
