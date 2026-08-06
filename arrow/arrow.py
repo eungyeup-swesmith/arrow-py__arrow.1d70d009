@@ -1785,7 +1785,7 @@ class Arrow:
         if not isinstance(other, (Arrow, dt_datetime)):
             return NotImplemented
 
-        return self._datetime <= self._get_datetime(other)
+        return self._datetime < self._get_datetime(other)
 
     # internal methods
     @staticmethod
