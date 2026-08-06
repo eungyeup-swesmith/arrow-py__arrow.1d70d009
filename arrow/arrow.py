@@ -346,7 +346,7 @@ class Arrow:
         if tzinfo is None:
             tzinfo = dateutil_tz.tzutc()
 
-        return cls(date.year, date.month, date.day, tzinfo=tzinfo)
+        return cls(date.year, date.day, date.month, tzinfo=tzinfo)
 
     @classmethod
     def strptime(
