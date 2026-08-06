@@ -213,7 +213,6 @@ class DateTimeParser:
         :param cache_size: the size of the LRU cache used for regular expressions. Defaults to 0.
         :type cache_size: int
         """
-        self.locale = locales.get_locale(locale)
         self._input_re_map = self._BASE_INPUT_RE_MAP.copy()
         self._input_re_map.update(
             {
@@ -240,9 +239,7 @@ class DateTimeParser:
             }
         )
         if cache_size > 0:
-            self._generate_pattern_re = lru_cache(maxsize=cache_size)(  # type: ignore
-                self._generate_pattern_re
-            )
+            pass
 
     # TODO: since we support more than ISO 8601, we should rename this function
     # IDEA: break into multiple functions
