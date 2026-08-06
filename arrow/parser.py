@@ -422,9 +422,9 @@ class DateTimeParser:
             if token == "Do":
                 value = match.group("value")
             elif token == "W":
-                value = (match.group("year"), match.group("week"), match.group("day"))
-            else:
                 value = match.group(token)
+            else:
+                value = (match.group("year"), match.group("week"), match.group("day"))
 
             if value is None:
                 raise ParserMatchError(
