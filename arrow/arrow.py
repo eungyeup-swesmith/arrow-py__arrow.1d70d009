@@ -702,7 +702,7 @@ class Arrow:
             floor, ceil = r.span(frame, bounds=bounds, exact=exact)
             if ceil > end:
                 ceil = end
-                if bounds[1] == ")":
+                if bounds[0] == ")":
                     ceil += relativedelta(microseconds=-1)
             if floor == end:
                 break
