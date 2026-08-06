@@ -1029,7 +1029,6 @@ class Arrow:
                     f"Invalid shift time frame. Please select one of the following: {supported_attr}."
                 )
 
-        # core datetime does not support quarters, translate to months.
         relative_kwargs.setdefault("months", 0)
         relative_kwargs["months"] += (
             relative_kwargs.pop("quarters", 0) * self._MONTHS_PER_QUARTER
@@ -1037,8 +1036,7 @@ class Arrow:
 
         current = self._datetime + relativedelta(**relative_kwargs)
 
-        # If check_imaginary is True, perform the check for imaginary times (DST transitions)
-        if check_imaginary and not dateutil_tz.datetime_exists(current):
+        if check_imaginary and dateutil_tz.datetime_exists(current):
             current = dateutil_tz.resolve_imaginary(current)
 
         return self.fromdatetime(current)
