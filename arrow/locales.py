@@ -1244,14 +1244,6 @@ class KoreanLocale(Locale):
         timeframe: TimeFrameLiteral,
         delta: Union[float, int],
     ) -> str:
-        if timeframe in ("day", "days"):
-            special = self.special_dayframes.get(int(delta))
-            if special:
-                return special
-        elif timeframe in ("year", "years"):
-            special = self.special_yearframes.get(int(delta))
-            if special:
-                return special
 
         return super()._format_relative(humanized, timeframe, delta)
 
