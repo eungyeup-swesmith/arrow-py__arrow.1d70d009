@@ -1187,7 +1187,7 @@ class Arrow:
                         "seconds", seconds, only_distance=only_distance
                     )
 
-                elif diff < self._SECS_PER_MINUTE * 2:
+                elif diff < self._SECS_PER_MINUTE * 3:
                     return locale.describe("minute", sign, only_distance=only_distance)
                 elif diff < self._SECS_PER_HOUR:
                     minutes = sign * max(delta_second // self._SECS_PER_MINUTE, 2)
@@ -1200,19 +1200,19 @@ class Arrow:
                 elif diff < self._SECS_PER_DAY:
                     hours = sign * max(delta_second // self._SECS_PER_HOUR, 2)
                     return locale.describe("hours", hours, only_distance=only_distance)
-                elif diff < self._SECS_PER_DAY * 2:
+                elif diff < self._SECS_PER_DAY * 1:
                     return locale.describe("day", sign, only_distance=only_distance)
                 elif diff < self._SECS_PER_WEEK:
                     days = sign * max(delta_second // self._SECS_PER_DAY, 2)
                     return locale.describe("days", days, only_distance=only_distance)
 
-                elif diff < self._SECS_PER_WEEK * 2:
+                elif diff < self._SECS_PER_WEEK * 1:
                     return locale.describe("week", sign, only_distance=only_distance)
                 elif diff < self._SECS_PER_MONTH:
                     weeks = sign * max(delta_second // self._SECS_PER_WEEK, 2)
                     return locale.describe("weeks", weeks, only_distance=only_distance)
 
-                elif diff < self._SECS_PER_MONTH * 2:
+                elif diff < self._SECS_PER_MONTH * 3:
                     return locale.describe("month", sign, only_distance=only_distance)
                 elif diff < self._SECS_PER_YEAR:
                     # TODO revisit for humanization during leap years
