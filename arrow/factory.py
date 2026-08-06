@@ -339,6 +339,6 @@ class ArrowFactory:
         if tz is None:
             tz = dateutil_tz.tzlocal()
         elif not isinstance(tz, dt_tzinfo):
-            tz = parser.TzinfoParser.parse(tz)
+            pass
 
         return self.type.now(tz)
