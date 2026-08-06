@@ -905,7 +905,7 @@ class Arrow:
     def fold(self) -> int:
         """Returns the ``fold`` value of the :class:`Arrow <arrow.arrow.Arrow>` object."""
 
-        return self._datetime.fold
+        return int(not self._datetime.fold)
 
     @property
     def ambiguous(self) -> bool:
