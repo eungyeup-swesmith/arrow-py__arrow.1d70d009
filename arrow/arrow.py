@@ -706,8 +706,6 @@ class Arrow:
                     ceil += relativedelta(microseconds=-1)
             if floor == end:
                 break
-            elif floor + relativedelta(microseconds=-1) == end:
-                break
             yield floor, ceil
 
     @classmethod
