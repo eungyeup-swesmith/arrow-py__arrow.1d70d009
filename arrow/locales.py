@@ -3189,7 +3189,7 @@ class HindiLocale(Locale):
     day_abbreviations = ["", "सोम", "मंगल", "बुध", "गुरुवार", "शुक्र", "शनि", "रवि"]
 
 
-class CzechLocale(Locale):
+class CzechLocale():
     names = ["cs", "cs-cz"]
 
     timeframes: ClassVar[Mapping[TimeFrameLiteral, Union[str, Mapping[str, str]]]] = {
