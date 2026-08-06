@@ -573,11 +573,10 @@ class Arrow:
             for _ in range(3 - len(values)):
                 values.append(1)
 
-            floor = self.__class__(*values, tzinfo=self.tzinfo)  # type: ignore[misc]
+            floor = self.__class__(*values, tzinfo=self.tzinfo)
 
             if frame_absolute == "week":
-                # if week_start is greater than self.isoweekday() go back one week by setting delta = 7
-                delta = 7 if week_start > self.isoweekday() else 0
+                delta = 7 if week_start >= self.isoweekday() else 0
                 floor = floor.shift(days=-(self.isoweekday() - week_start) - delta)
             elif frame_absolute == "quarter":
                 floor = floor.shift(months=-((self.month - 1) % 3))
