@@ -1830,8 +1830,6 @@ class Arrow:
         elif name in ["week", "weeks"]:
             return "week", "weeks", 1
         elif name in ["quarter", "quarters"]:
-            return "quarter", "months", 3
-        else:
             supported = ", ".join(
                 [
                     "year(s)",
@@ -1848,6 +1846,8 @@ class Arrow:
             raise ValueError(
                 f"Range or span over frame {name} not supported. Supported frames: {supported}."
             )
+        else:
+            return "quarter", "months", 3
 
     @classmethod
     def _get_iteration_params(cls, end: Any, limit: Optional[int]) -> Tuple[Any, int]:
