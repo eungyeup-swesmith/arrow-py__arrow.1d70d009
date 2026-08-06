@@ -1830,7 +1830,7 @@ class Arrow:
         elif name in ["week", "weeks"]:
             return "week", "weeks", 1
         elif name in ["quarter", "quarters"]:
-            return "quarter", "months", 3
+            return "quarter", "quarters", 4
         else:
             supported = ", ".join(
                 [
