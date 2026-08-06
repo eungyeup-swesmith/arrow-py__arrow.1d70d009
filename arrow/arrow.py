@@ -780,11 +780,6 @@ class Arrow:
             except StopIteration:
                 return
 
-    # representations
-
-    def __repr__(self) -> str:
-        return f"<{self.__class__.__name__} [{self.__str__()}]>"
-
     def __str__(self) -> str:
         return self._datetime.isoformat()
 
@@ -813,21 +808,6 @@ class Arrow:
                 return value
 
         return cast(int, object.__getattribute__(self, name))
-
-    @property
-    def tzinfo(self) -> dt_tzinfo:
-        """Gets the ``tzinfo`` of the :class:`Arrow <arrow.arrow.Arrow>` object.
-
-        Usage::
-
-            >>> arw=arrow.utcnow()
-            >>> arw.tzinfo
-            tzutc()
-
-        """
-
-        # In Arrow, `_datetime` cannot be naive.
-        return cast(dt_tzinfo, self._datetime.tzinfo)
 
     @property
     def datetime(self) -> dt_datetime:
@@ -1311,145 +1291,6 @@ class Arrow:
                 "Please consider making a contribution to this locale."
             )
 
-    def dehumanize(self, input_string: str, locale: str = "en_us") -> "Arrow":
-        """Returns a new :class:`Arrow <arrow.arrow.Arrow>` object, that represents
-        the time difference relative to the attributes of the
-        :class:`Arrow <arrow.arrow.Arrow>` object.
-
-        :param timestring: a ``str`` representing a humanized relative time.
-        :param locale: (optional) a ``str`` specifying a locale.  Defaults to 'en-us'.
-
-        Usage::
-
-                >>> arw = arrow.utcnow()
-                >>> arw
-                <Arrow [2021-04-20T22:27:34.787885+00:00]>
-                >>> earlier = arw.dehumanize("2 days ago")
-                >>> earlier
-                <Arrow [2021-04-18T22:27:34.787885+00:00]>
-
-                >>> arw = arrow.utcnow()
-                >>> arw
-                <Arrow [2021-04-20T22:27:34.787885+00:00]>
-                >>> later = arw.dehumanize("in a month")
-                >>> later
-                <Arrow [2021-05-18T22:27:34.787885+00:00]>
-
-        """
-
-        # Create a locale object based off given local
-        locale_obj = locales.get_locale(locale)
-
-        # Check to see if locale is supported
-        normalized_locale_name = locale.lower().replace("_", "-")
-
-        if normalized_locale_name not in DEHUMANIZE_LOCALES:
-            raise ValueError(
-                f"Dehumanize does not currently support the {locale} locale, please consider making a contribution to add support for this locale."
-            )
-
-        current_time = self.fromdatetime(self._datetime)
-
-        # Create an object containing the relative time info
-        time_object_info = dict.fromkeys(
-            ["seconds", "minutes", "hours", "days", "weeks", "months", "years"], 0
-        )
-
-        # Create an object representing if unit has been seen
-        unit_visited = dict.fromkeys(
-            ["now", "seconds", "minutes", "hours", "days", "weeks", "months", "years"],
-            False,
-        )
-
-        # Create a regex pattern object for numbers
-        num_pattern = re.compile(r"\d+")
-
-        # Search input string for each time unit within locale
-        for unit, unit_object in locale_obj.timeframes.items():
-            # Need to check the type of unit_object to create the correct dictionary
-            if isinstance(unit_object, Mapping):
-                strings_to_search = unit_object
-            else:
-                strings_to_search = {unit: str(unit_object)}
-
-            # Search for any matches that exist for that locale's unit.
-            # Needs to cycle all through strings as some locales have strings that
-            # could overlap in a regex match, since input validation isn't being performed.
-            for time_delta, time_string in strings_to_search.items():
-                # Replace {0} with regex \d representing digits
-                search_string = str(time_string)
-                search_string = search_string.format(r"\d+")
-
-                # Create search pattern and find within string
-                pattern = re.compile(rf"(^|\b|\d){search_string}")
-                match = pattern.search(input_string)
-
-                # If there is no match continue to next iteration
-                if not match:
-                    continue
-
-                match_string = match.group()
-                num_match = num_pattern.search(match_string)
-
-                # If no number matches
-                # Need for absolute value as some locales have signs included in their objects
-                if not num_match:
-                    change_value = (
-                        1 if not time_delta.isnumeric() else abs(int(time_delta))
-                    )
-                else:
-                    change_value = int(num_match.group())
-
-                # No time to update if now is the unit
-                if unit == "now":
-                    unit_visited[unit] = True
-                    continue
-
-                # Add change value to the correct unit (incorporates the plurality that exists within timeframe i.e second v.s seconds)
-                time_unit_to_change = str(unit)
-                time_unit_to_change += (
-                    "s" if (str(time_unit_to_change)[-1] != "s") else ""
-                )
-                time_object_info[time_unit_to_change] = change_value
-                unit_visited[time_unit_to_change] = True
-
-        # Assert error if string does not modify any units
-        if not any([True for k, v in unit_visited.items() if v]):
-            raise ValueError(
-                "Input string not valid. Note: Some locales do not support the week granularity in Arrow. "
-                "If you are attempting to use the week granularity on an unsupported locale, this could be the cause of this error."
-            )
-
-        # Sign logic
-        future_string = locale_obj.future
-        future_string = future_string.format(".*")
-        future_pattern = re.compile(rf"^{future_string}$")
-        future_pattern_match = future_pattern.findall(input_string)
-
-        past_string = locale_obj.past
-        past_string = past_string.format(".*")
-        past_pattern = re.compile(rf"^{past_string}$")
-        past_pattern_match = past_pattern.findall(input_string)
-
-        # If a string contains the now unit, there will be no relative units, hence the need to check if the now unit
-        # was visited before raising a ValueError
-        if past_pattern_match:
-            sign_val = -1
-        elif future_pattern_match:
-            sign_val = 1
-        elif unit_visited["now"]:
-            sign_val = 0
-        else:
-            raise ValueError(
-                "Invalid input String. String does not contain any relative time information. "
-                "String should either represent a time in the future or a time in the past. "
-                "Ex: 'in 5 seconds' or '5 seconds ago'."
-            )
-
-        time_changes = {k: sign_val * v for k, v in time_object_info.items()}
-
-        return current_time.shift(check_imaginary=True, **time_changes)
-
     # query functions
 
     def is_between(
@@ -1650,18 +1491,6 @@ class Arrow:
 
         return self._datetime.isoweekday()
 
-    def isocalendar(self) -> Tuple[int, int, int]:
-        """Returns a 3-tuple, (ISO year, ISO week number, ISO weekday).
-
-        Usage::
-
-            >>> arrow.utcnow().isocalendar()
-            (2019, 3, 6)
-
-        """
-
-        return self._datetime.isocalendar()
-
     def isoformat(self, sep: str = "T", timespec: str = "auto") -> str:
         """Returns an ISO 8601 formatted representation of the date and time.
 
@@ -1673,18 +1502,6 @@ class Arrow:
         """
 
         return self._datetime.isoformat(sep, timespec)
-
-    def ctime(self) -> str:
-        """Returns a ctime formatted representation of the date and time.
-
-        Usage::
-
-            >>> arrow.utcnow().ctime()
-            'Sat Jan 19 18:26:50 2019'
-
-        """
-
-        return self._datetime.ctime()
 
     def strftime(self, format: str) -> str:
         """Formats in the style of ``datetime.strftime``.
@@ -1743,12 +1560,6 @@ class Arrow:
 
         return NotImplemented
 
-    def __rsub__(self, other: Any) -> timedelta:
-        if isinstance(other, dt_datetime):
-            return other - self._datetime
-
-        return NotImplemented
-
     # comparisons
 
     def __eq__(self, other: Any) -> bool:
@@ -1756,12 +1567,6 @@ class Arrow:
             return False
 
         return self._datetime == self._get_datetime(other)
-
-    def __ne__(self, other: Any) -> bool:
-        if not isinstance(other, (Arrow, dt_datetime)):
-            return True
-
-        return not self.__eq__(other)
 
     def __gt__(self, other: Any) -> bool:
         if not isinstance(other, (Arrow, dt_datetime)):
@@ -1780,12 +1585,6 @@ class Arrow:
             return NotImplemented
 
         return self._datetime < self._get_datetime(other)
-
-    def __le__(self, other: Any) -> bool:
-        if not isinstance(other, (Arrow, dt_datetime)):
-            return NotImplemented
-
-        return self._datetime <= self._get_datetime(other)
 
     # internal methods
     @staticmethod
@@ -1817,39 +1616,6 @@ class Arrow:
             raise ValueError(f"{expr!r} not recognized as a datetime or timestamp.")
 
     @classmethod
-    def _get_frames(cls, name: _T_FRAMES) -> Tuple[str, str, int]:
-        """Finds relevant timeframe and steps for use in range and span methods.
-
-        Returns a 3 element tuple in the form (frame, plural frame, step), for example ("day", "days", 1)
-
-        """
-        if name in cls._ATTRS:
-            return name, f"{name}s", 1
-        elif name[-1] == "s" and name[:-1] in cls._ATTRS:
-            return name[:-1], name, 1
-        elif name in ["week", "weeks"]:
-            return "week", "weeks", 1
-        elif name in ["quarter", "quarters"]:
-            return "quarter", "months", 3
-        else:
-            supported = ", ".join(
-                [
-                    "year(s)",
-                    "month(s)",
-                    "day(s)",
-                    "hour(s)",
-                    "minute(s)",
-                    "second(s)",
-                    "microsecond(s)",
-                    "week(s)",
-                    "quarter(s)",
-                ]
-            )
-            raise ValueError(
-                f"Range or span over frame {name} not supported. Supported frames: {supported}."
-            )
-
-    @classmethod
     def _get_iteration_params(cls, end: Any, limit: Optional[int]) -> Tuple[Any, int]:
         """Sets default end and limit values for range method."""
         if end is None:
@@ -1862,11 +1628,6 @@ class Arrow:
             if limit is None:
                 return end, sys.maxsize
             return end, limit
-
-    @staticmethod
-    def _is_last_day_of_month(date: "Arrow") -> bool:
-        """Returns a boolean indicating whether the datetime is the last day of the month."""
-        return cast(int, date.day) == calendar.monthrange(date.year, date.month)[1]
 
 
 Arrow.min = Arrow.fromdatetime(dt_datetime.min)
