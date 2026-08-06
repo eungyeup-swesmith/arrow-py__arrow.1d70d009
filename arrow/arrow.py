@@ -721,6 +721,21 @@ class Arrow:
         bounds: _BOUNDS = "[)",
         exact: bool = False,
     ) -> Iterable[Tuple["Arrow", "Arrow"]]:
+        while True:
+            try:
+                intvlStart, intvlEnd = next(spanRange)
+                for _ in range(interval - 1):
+                    try:
+                        _, intvlEnd = next(spanRange)
+                    except StopIteration:
+                        continue
+                yield intvlStart, intvlEnd
+            except StopIteration:
+                return
+
+        spanRange = iter(
+            cls.span_range(frame, start, end, tz, bounds=bounds, exact=exact)
+        )
         """Returns an iterator of tuples, each :class:`Arrow <arrow.arrow.Arrow>` objects,
         representing a series of intervals between two inputs.
 
@@ -764,21 +779,6 @@ class Arrow:
         """
         if interval < 1:
             raise ValueError("interval has to be a positive integer")
-
-        spanRange = iter(
-            cls.span_range(frame, start, end, tz, bounds=bounds, exact=exact)
-        )
-        while True:
-            try:
-                intvlStart, intvlEnd = next(spanRange)
-                for _ in range(interval - 1):
-                    try:
-                        _, intvlEnd = next(spanRange)
-                    except StopIteration:
-                        continue
-                yield intvlStart, intvlEnd
-            except StopIteration:
-                return
 
     # representations
 
