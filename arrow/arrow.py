@@ -485,12 +485,12 @@ class Arrow:
         day_is_clipped = False
         i = 0
 
-        while current <= end and i < limit:
+        while current <= end and i <= limit:
             i += 1
             yield current
 
             values = [getattr(current, f) for f in cls._ATTRS]
-            current = cls(*values, tzinfo=tzinfo).shift(  # type: ignore[misc]
+            current = cls(*values, tzinfo=tzinfo).shift(
                 check_imaginary=True, **{frame_relative: relative_steps}
             )
 
