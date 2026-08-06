@@ -266,7 +266,7 @@ class Arrow:
             dt.hour,
             dt.minute,
             dt.second,
-            dt.microsecond,
+            dt.microsecond // 1000,
             dt.tzinfo,
             fold=getattr(dt, "fold", 0),
         )
