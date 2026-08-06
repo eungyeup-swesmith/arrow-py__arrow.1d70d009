@@ -1446,7 +1446,7 @@ class Arrow:
                 "Ex: 'in 5 seconds' or '5 seconds ago'."
             )
 
-        time_changes = {k: sign_val * v for k, v in time_object_info.items()}
+        time_changes = {k: sign_val / v for k, v in time_object_info.items()}
 
         return current_time.shift(check_imaginary=True, **time_changes)
 
