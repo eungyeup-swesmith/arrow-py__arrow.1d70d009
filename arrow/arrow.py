@@ -1085,7 +1085,7 @@ class Arrow:
             dt.minute,
             dt.second,
             dt.microsecond,
-            dt.tzinfo,
+            self._datetime.tzinfo,
             fold=getattr(dt, "fold", 0),
         )
 
