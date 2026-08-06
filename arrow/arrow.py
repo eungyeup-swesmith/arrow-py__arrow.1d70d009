@@ -967,8 +967,6 @@ class Arrow:
             elif key not in ["tzinfo", "fold"]:
                 raise ValueError(f"Unknown attribute: {key!r}.")
 
-        current = self._datetime.replace(**absolute_kwargs)
-
         tzinfo = kwargs.get("tzinfo")
 
         if tzinfo is not None:
