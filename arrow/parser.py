@@ -203,6 +203,61 @@ class DateTimeParser:
     locale: locales.Locale
     _input_re_map: Dict[_FORMAT_TYPE, Pattern[str]]
 
+    @overload
+    def _parse_token(
+        self,
+        token: Literal[
+            "YYYY",
+            "YY",
+            "MM",
+            "M",
+            "DDDD",
+            "DDD",
+            "DD",
+            "D",
+            "Do",
+            "HH",
+            "hh",
+            "h",
+            "H",
+            "mm",
+            "m",
+            "ss",
+            "s",
+            "x",
+        ],
+        value: Union[str, bytes, SupportsInt, bytearray],
+        parts: _Parts,
+    ) -> None:
+        ...  # pragma: no cover
+
+    @overload
+    def _parse_token(
+        self,
+        token: Literal["W"],
+        value: Tuple[_WEEKDATE_ELEMENT, _WEEKDATE_ELEMENT, Optional[_WEEKDATE_ELEMENT]],
+        parts: _Parts,
+    ) -> None:
+        ...  # pragma: no cover
+
+    @overload
+    def _parse_token(
+        self,
+        token: Literal["a", "A", "ZZZ", "ZZ", "Z"],
+        value: Union[str, bytes],
+        parts: _Parts,
+    ) -> None:
+        ...  # pragma: no cover
+
+    @overload
+    def _parse_token(
+        self,
+        token: Literal["X"],
+        value: Union[str, bytes, SupportsFloat, bytearray],
+        parts: _Parts,
+    ) -> None:
+        ...  # pragma: no cover
+
     def __init__(self, locale: str = DEFAULT_LOCALE, cache_size: int = 0) -> None:
         """
         Contains the regular expressions and functions to parse and split the input strings into tokens and eventually
@@ -243,6 +298,27 @@ class DateTimeParser:
             self._generate_pattern_re = lru_cache(maxsize=cache_size)(  # type: ignore
                 self._generate_pattern_re
             )
+
+    # generates a capture group of choices separated by an OR operator
+    @staticmethod
+    def _generate_choice_re(
+        choices: Iterable[str], flags: Union[int, re.RegexFlag] = 0
+    ) -> Pattern[str]:
+        """
+        Generate a regular expression pattern that matches a choice from an iterable.
+
+        Takes an iterable of strings (`choices`) and returns a compiled regular expression
+        pattern that matches any of the choices. The pattern is created by joining the
+        choices with the '|' (OR) operator, which matches any of the enclosed patterns.
+
+        :param choices: An iterable of strings to match.
+        :type choices: Iterable[str]
+        :param flags: Optional regular expression flags. Default is 0.
+        :type flags: Union[int, re.RegexFlag], optional
+        :returns: A compiled regular expression pattern that matches any of the choices.
+        :rtype: re.Pattern[str]
+        """
+        return re.compile(r"({})".format("|".join(choices)), flags=flags)
 
     # TODO: since we support more than ISO 8601, we should rename this function
     # IDEA: break into multiple functions
@@ -366,333 +442,6 @@ class DateTimeParser:
             formats = [f"{f}{tz_format}" for f in formats]
 
         return self._parse_multiformat(datetime_string, formats)
-
-    def parse(
-        self,
-        datetime_string: str,
-        fmt: Union[List[str], str],
-        normalize_whitespace: bool = False,
-    ) -> datetime:
-        """
-        Parses a datetime string using a specified format.
-
-        :param datetime_string: The datetime string to parse.
-        :param fmt: The format string or list of format strings to use for parsing.
-        :param normalize_whitespace: Whether to normalize whitespace in the datetime string (default is False).
-        :type datetime_string: str
-        :type fmt: Union[List[str], str]
-        :type normalize_whitespace: bool
-        :returns: The parsed datetime object.
-        :rtype: datetime
-        :raises ParserMatchError: If the datetime string does not match the specified format.
-
-        Usage::
-
-        >>> import arrow.parser
-        >>> arrow.parser.DateTimeParser().parse('2021-10-12 14:30:00', 'YYYY-MM-DD HH:mm:ss')
-        datetime.datetime(2021, 10, 12, 14, 30)
-
-
-        """
-        if normalize_whitespace:
-            datetime_string = re.sub(r"\s+", " ", datetime_string)
-
-        if isinstance(fmt, list):
-            return self._parse_multiformat(datetime_string, fmt)
-
-        try:
-            fmt_tokens: List[_FORMAT_TYPE]
-            fmt_pattern_re: Pattern[str]
-            fmt_tokens, fmt_pattern_re = self._generate_pattern_re(fmt)
-        except re.error as e:
-            raise ParserMatchError(
-                f"Failed to generate regular expression pattern: {e}."
-            )
-
-        match = fmt_pattern_re.search(datetime_string)
-
-        if match is None:
-            raise ParserMatchError(
-                f"Failed to match {fmt!r} when parsing {datetime_string!r}."
-            )
-
-        parts: _Parts = {}
-        for token in fmt_tokens:
-            value: Union[Tuple[str, str, str], str]
-            if token == "Do":
-                value = match.group("value")
-            elif token == "W":
-                value = (match.group("year"), match.group("week"), match.group("day"))
-            else:
-                value = match.group(token)
-
-            if value is None:
-                raise ParserMatchError(
-                    f"Unable to find a match group for the specified token {token!r}."
-                )
-
-            self._parse_token(token, value, parts)  # type: ignore[arg-type]
-
-        return self._build_datetime(parts)
-
-    def _generate_pattern_re(self, fmt: str) -> Tuple[List[_FORMAT_TYPE], Pattern[str]]:
-        """
-        Generates a regular expression pattern from a format string.
-
-        :param fmt: The format string to convert into a regular expression pattern.
-        :type fmt: str
-        :returns: A tuple containing a list of format tokens and the corresponding regular expression pattern.
-        :rtype: Tuple[List[_FORMAT_TYPE], Pattern[str]]
-        :raises ParserError: If an unrecognized token is encountered in the format string.
-        """
-        # fmt is a string of tokens like 'YYYY-MM-DD'
-        # we construct a new string by replacing each
-        # token by its pattern:
-        # 'YYYY-MM-DD' -> '(?P<YYYY>\d{4})-(?P<MM>\d{2})-(?P<DD>\d{2})'
-        tokens: List[_FORMAT_TYPE] = []
-        offset = 0
-
-        # Escape all special RegEx chars
-        escaped_fmt = re.escape(fmt)
-
-        # Extract the bracketed expressions to be reinserted later.
-        escaped_fmt = re.sub(self._ESCAPE_RE, "#", escaped_fmt)
-
-        # Any number of S is the same as one.
-        # TODO: allow users to specify the number of digits to parse
-        escaped_fmt = re.sub(r"S+", "S", escaped_fmt)
-
-        escaped_data = re.findall(self._ESCAPE_RE, fmt)
-
-        fmt_pattern = escaped_fmt
-
-        for m in self._FORMAT_RE.finditer(escaped_fmt):
-            token: _FORMAT_TYPE = cast(_FORMAT_TYPE, m.group(0))
-            try:
-                input_re = self._input_re_map[token]
-            except KeyError:
-                raise ParserError(f"Unrecognized token {token!r}.")
-            input_pattern = f"(?P<{token}>{input_re.pattern})"
-            tokens.append(token)
-            # a pattern doesn't have the same length as the token
-            # it replaces! We keep the difference in the offset variable.
-            # This works because the string is scanned left-to-right and matches
-            # are returned in the order found by finditer.
-            fmt_pattern = (
-                fmt_pattern[: m.start() + offset]
-                + input_pattern
-                + fmt_pattern[m.end() + offset :]
-            )
-            offset += len(input_pattern) - (m.end() - m.start())
-
-        final_fmt_pattern = ""
-        split_fmt = fmt_pattern.split(r"\#")
-
-        # Due to the way Python splits, 'split_fmt' will always be longer
-        for i in range(len(split_fmt)):
-            final_fmt_pattern += split_fmt[i]
-            if i < len(escaped_data):
-                final_fmt_pattern += escaped_data[i][1:-1]
-
-        # Wrap final_fmt_pattern in a custom word boundary to strictly
-        # match the formatting pattern and filter out date and time formats
-        # that include junk such as: blah1998-09-12 blah, blah 1998-09-12blah,
-        # blah1998-09-12blah. The custom word boundary matches every character
-        # that is not a whitespace character to allow for searching for a date
-        # and time string in a natural language sentence. Therefore, searching
-        # for a string of the form YYYY-MM-DD in "blah 1998-09-12 blah" will
-        # work properly.
-        # Certain punctuation before or after the target pattern such as
-        # "1998-09-12," is permitted. For the full list of valid punctuation,
-        # see the documentation.
-
-        starting_word_boundary = (
-            r"(?<!\S\S)"  # Don't have two consecutive non-whitespace characters. This ensures that we allow cases
-            # like .11.25.2019 but not 1.11.25.2019 (for pattern MM.DD.YYYY)
-            r"(?<![^\,\.\;\:\?\!\"\'\`\[\]\{\}\(\)<>\s])"  # This is the list of punctuation that is ok before the
-            # pattern (i.e. "It can't not be these characters before the pattern")
-            r"(\b|^)"
-            # The \b is to block cases like 1201912 but allow 201912 for pattern YYYYMM. The ^ was necessary to allow a
-            # negative number through i.e. before epoch numbers
-        )
-        ending_word_boundary = (
-            r"(?=[\,\.\;\:\?\!\"\'\`\[\]\{\}\(\)\<\>]?"  # Positive lookahead stating that these punctuation marks
-            # can appear after the pattern at most 1 time
-            r"(?!\S))"  # Don't allow any non-whitespace character after the punctuation
-        )
-        bounded_fmt_pattern = r"{}{}{}".format(
-            starting_word_boundary, final_fmt_pattern, ending_word_boundary
-        )
-
-        return tokens, re.compile(bounded_fmt_pattern, flags=re.IGNORECASE)
-
-    @overload
-    def _parse_token(
-        self,
-        token: Literal[
-            "YYYY",
-            "YY",
-            "MM",
-            "M",
-            "DDDD",
-            "DDD",
-            "DD",
-            "D",
-            "Do",
-            "HH",
-            "hh",
-            "h",
-            "H",
-            "mm",
-            "m",
-            "ss",
-            "s",
-            "x",
-        ],
-        value: Union[str, bytes, SupportsInt, bytearray],
-        parts: _Parts,
-    ) -> None:
-        ...  # pragma: no cover
-
-    @overload
-    def _parse_token(
-        self,
-        token: Literal["X"],
-        value: Union[str, bytes, SupportsFloat, bytearray],
-        parts: _Parts,
-    ) -> None:
-        ...  # pragma: no cover
-
-    @overload
-    def _parse_token(
-        self,
-        token: Literal["MMMM", "MMM", "dddd", "ddd", "S"],
-        value: Union[str, bytes, bytearray],
-        parts: _Parts,
-    ) -> None:
-        ...  # pragma: no cover
-
-    @overload
-    def _parse_token(
-        self,
-        token: Literal["a", "A", "ZZZ", "ZZ", "Z"],
-        value: Union[str, bytes],
-        parts: _Parts,
-    ) -> None:
-        ...  # pragma: no cover
-
-    @overload
-    def _parse_token(
-        self,
-        token: Literal["W"],
-        value: Tuple[_WEEKDATE_ELEMENT, _WEEKDATE_ELEMENT, Optional[_WEEKDATE_ELEMENT]],
-        parts: _Parts,
-    ) -> None:
-        ...  # pragma: no cover
-
-    def _parse_token(
-        self,
-        token: Any,
-        value: Any,
-        parts: _Parts,
-    ) -> None:
-        """
-        Parse a token and its value, and update the `_Parts` dictionary with the parsed values.
-
-        The function supports several tokens, including "YYYY", "YY", "MMMM", "MMM", "MM", "M", "DDDD", "DDD", "DD", "D", "Do", "dddd", "ddd", "HH", "H", "mm", "m", "ss", "s", "S", "X", "x", "ZZZ", "ZZ", "Z", "a", "A", and "W". Each token is matched and the corresponding value is parsed and added to the `_Parts` dictionary.
-
-        :param token: The token to parse.
-        :type token: Any
-        :param value: The value of the token.
-        :type value: Any
-        :param parts: A dictionary to update with the parsed values.
-        :type parts: _Parts
-        :raises ParserMatchError: If the hour token value is not between 0 and 12 inclusive for tokens "a" or "A".
-
-        """
-        if token == "YYYY":
-            parts["year"] = int(value)
-
-        elif token == "YY":
-            value = int(value)
-            parts["year"] = 1900 + value if value > 68 else 2000 + value
-
-        elif token in ["MMMM", "MMM"]:
-            # FIXME: month_number() is nullable
-            parts["month"] = self.locale.month_number(value.lower())  # type: ignore[typeddict-item]
-
-        elif token in ["MM", "M"]:
-            parts["month"] = int(value)
-
-        elif token in ["DDDD", "DDD"]:
-            parts["day_of_year"] = int(value)
-
-        elif token in ["DD", "D"]:
-            parts["day"] = int(value)
-
-        elif token == "Do":
-            parts["day"] = int(value)
-
-        elif token == "dddd":
-            # locale day names are 1-indexed
-            day_of_week = [x.lower() for x in self.locale.day_names].index(
-                value.lower()
-            )
-            parts["day_of_week"] = day_of_week - 1
-
-        elif token == "ddd":
-            # locale day abbreviations are 1-indexed
-            day_of_week = [x.lower() for x in self.locale.day_abbreviations].index(
-                value.lower()
-            )
-            parts["day_of_week"] = day_of_week - 1
-
-        elif token.upper() in ["HH", "H"]:
-            parts["hour"] = int(value)
-
-        elif token in ["mm", "m"]:
-            parts["minute"] = int(value)
-
-        elif token in ["ss", "s"]:
-            parts["second"] = int(value)
-
-        elif token == "S":
-            # We have the *most significant* digits of an arbitrary-precision integer.
-            # We want the six most significant digits as an integer, rounded.
-            # IDEA: add nanosecond support somehow? Need datetime support for it first.
-            value = value.ljust(7, "0")
-
-            # floating-point (IEEE-754) defaults to half-to-even rounding
-            seventh_digit = int(value[6])
-            if seventh_digit == 5:
-                rounding = int(value[5]) % 2
-            elif seventh_digit > 5:
-                rounding = 1
-            else:
-                rounding = 0
-
-            parts["microsecond"] = int(value[:6]) + rounding
-
-        elif token == "X":
-            parts["timestamp"] = float(value)
-
-        elif token == "x":
-            parts["expanded_timestamp"] = int(value)
-
-        elif token in ["ZZZ", "ZZ", "Z"]:
-            parts["tzinfo"] = TzinfoParser.parse(value)
-
-        elif token in ["a", "A"]:
-            if value in (self.locale.meridians["am"], self.locale.meridians["AM"]):
-                parts["am_pm"] = "am"
-                if "hour" in parts and not 0 <= parts["hour"] <= 12:
-                    raise ParserMatchError(
-                        f"Hour token value must be between 0 and 12 inclusive for token {token!r}."
-                    )
-            elif value in (self.locale.meridians["pm"], self.locale.meridians["PM"]):
-                parts["am_pm"] = "pm"
-        elif token == "W":
-            parts["weekdate"] = value
 
     @staticmethod
     def _build_datetime(parts: _Parts) -> datetime:
@@ -829,6 +578,278 @@ class DateTimeParser:
             + increment
         )
 
+    def _generate_pattern_re(self, fmt: str) -> Tuple[List[_FORMAT_TYPE], Pattern[str]]:
+        """
+        Generates a regular expression pattern from a format string.
+
+        :param fmt: The format string to convert into a regular expression pattern.
+        :type fmt: str
+        :returns: A tuple containing a list of format tokens and the corresponding regular expression pattern.
+        :rtype: Tuple[List[_FORMAT_TYPE], Pattern[str]]
+        :raises ParserError: If an unrecognized token is encountered in the format string.
+        """
+        # fmt is a string of tokens like 'YYYY-MM-DD'
+        # we construct a new string by replacing each
+        # token by its pattern:
+        # 'YYYY-MM-DD' -> '(?P<YYYY>\d{4})-(?P<MM>\d{2})-(?P<DD>\d{2})'
+        tokens: List[_FORMAT_TYPE] = []
+        offset = 0
+
+        # Escape all special RegEx chars
+        escaped_fmt = re.escape(fmt)
+
+        # Extract the bracketed expressions to be reinserted later.
+        escaped_fmt = re.sub(self._ESCAPE_RE, "#", escaped_fmt)
+
+        # Any number of S is the same as one.
+        # TODO: allow users to specify the number of digits to parse
+        escaped_fmt = re.sub(r"S+", "S", escaped_fmt)
+
+        escaped_data = re.findall(self._ESCAPE_RE, fmt)
+
+        fmt_pattern = escaped_fmt
+
+        for m in self._FORMAT_RE.finditer(escaped_fmt):
+            token: _FORMAT_TYPE = cast(_FORMAT_TYPE, m.group(0))
+            try:
+                input_re = self._input_re_map[token]
+            except KeyError:
+                raise ParserError(f"Unrecognized token {token!r}.")
+            input_pattern = f"(?P<{token}>{input_re.pattern})"
+            tokens.append(token)
+            # a pattern doesn't have the same length as the token
+            # it replaces! We keep the difference in the offset variable.
+            # This works because the string is scanned left-to-right and matches
+            # are returned in the order found by finditer.
+            fmt_pattern = (
+                fmt_pattern[: m.start() + offset]
+                + input_pattern
+                + fmt_pattern[m.end() + offset :]
+            )
+            offset += len(input_pattern) - (m.end() - m.start())
+
+        final_fmt_pattern = ""
+        split_fmt = fmt_pattern.split(r"\#")
+
+        # Due to the way Python splits, 'split_fmt' will always be longer
+        for i in range(len(split_fmt)):
+            final_fmt_pattern += split_fmt[i]
+            if i < len(escaped_data):
+                final_fmt_pattern += escaped_data[i][1:-1]
+
+        # Wrap final_fmt_pattern in a custom word boundary to strictly
+        # match the formatting pattern and filter out date and time formats
+        # that include junk such as: blah1998-09-12 blah, blah 1998-09-12blah,
+        # blah1998-09-12blah. The custom word boundary matches every character
+        # that is not a whitespace character to allow for searching for a date
+        # and time string in a natural language sentence. Therefore, searching
+        # for a string of the form YYYY-MM-DD in "blah 1998-09-12 blah" will
+        # work properly.
+        # Certain punctuation before or after the target pattern such as
+        # "1998-09-12," is permitted. For the full list of valid punctuation,
+        # see the documentation.
+
+        starting_word_boundary = (
+            r"(?<!\S\S)"  # Don't have two consecutive non-whitespace characters. This ensures that we allow cases
+            # like .11.25.2019 but not 1.11.25.2019 (for pattern MM.DD.YYYY)
+            r"(?<![^\,\.\;\:\?\!\"\'\`\[\]\{\}\(\)<>\s])"  # This is the list of punctuation that is ok before the
+            # pattern (i.e. "It can't not be these characters before the pattern")
+            r"(\b|^)"
+            # The \b is to block cases like 1201912 but allow 201912 for pattern YYYYMM. The ^ was necessary to allow a
+            # negative number through i.e. before epoch numbers
+        )
+        ending_word_boundary = (
+            r"(?=[\,\.\;\:\?\!\"\'\`\[\]\{\}\(\)\<\>]?"  # Positive lookahead stating that these punctuation marks
+            # can appear after the pattern at most 1 time
+            r"(?!\S))"  # Don't allow any non-whitespace character after the punctuation
+        )
+        bounded_fmt_pattern = r"{}{}{}".format(
+            starting_word_boundary, final_fmt_pattern, ending_word_boundary
+        )
+
+        return tokens, re.compile(bounded_fmt_pattern, flags=re.IGNORECASE)
+
+    def parse(
+        self,
+        datetime_string: str,
+        fmt: Union[List[str], str],
+        normalize_whitespace: bool = False,
+    ) -> datetime:
+        """
+        Parses a datetime string using a specified format.
+
+        :param datetime_string: The datetime string to parse.
+        :param fmt: The format string or list of format strings to use for parsing.
+        :param normalize_whitespace: Whether to normalize whitespace in the datetime string (default is False).
+        :type datetime_string: str
+        :type fmt: Union[List[str], str]
+        :type normalize_whitespace: bool
+        :returns: The parsed datetime object.
+        :rtype: datetime
+        :raises ParserMatchError: If the datetime string does not match the specified format.
+
+        Usage::
+
+        >>> import arrow.parser
+        >>> arrow.parser.DateTimeParser().parse('2021-10-12 14:30:00', 'YYYY-MM-DD HH:mm:ss')
+        datetime.datetime(2021, 10, 12, 14, 30)
+
+
+        """
+        if normalize_whitespace:
+            datetime_string = re.sub(r"\s+", " ", datetime_string)
+
+        if isinstance(fmt, list):
+            return self._parse_multiformat(datetime_string, fmt)
+
+        try:
+            fmt_tokens: List[_FORMAT_TYPE]
+            fmt_pattern_re: Pattern[str]
+            fmt_tokens, fmt_pattern_re = self._generate_pattern_re(fmt)
+        except re.error as e:
+            raise ParserMatchError(
+                f"Failed to generate regular expression pattern: {e}."
+            )
+
+        match = fmt_pattern_re.search(datetime_string)
+
+        if match is None:
+            raise ParserMatchError(
+                f"Failed to match {fmt!r} when parsing {datetime_string!r}."
+            )
+
+        parts: _Parts = {}
+        for token in fmt_tokens:
+            value: Union[Tuple[str, str, str], str]
+            if token == "Do":
+                value = match.group("value")
+            elif token == "W":
+                value = (match.group("year"), match.group("week"), match.group("day"))
+            else:
+                value = match.group(token)
+
+            if value is None:
+                raise ParserMatchError(
+                    f"Unable to find a match group for the specified token {token!r}."
+                )
+
+            self._parse_token(token, value, parts)  # type: ignore[arg-type]
+
+        return self._build_datetime(parts)
+
+    def _parse_token(
+        self,
+        token: Any,
+        value: Any,
+        parts: _Parts,
+    ) -> None:
+        """
+        Parse a token and its value, and update the `_Parts` dictionary with the parsed values.
+
+        The function supports several tokens, including "YYYY", "YY", "MMMM", "MMM", "MM", "M", "DDDD", "DDD", "DD", "D", "Do", "dddd", "ddd", "HH", "H", "mm", "m", "ss", "s", "S", "X", "x", "ZZZ", "ZZ", "Z", "a", "A", and "W". Each token is matched and the corresponding value is parsed and added to the `_Parts` dictionary.
+
+        :param token: The token to parse.
+        :type token: Any
+        :param value: The value of the token.
+        :type value: Any
+        :param parts: A dictionary to update with the parsed values.
+        :type parts: _Parts
+        :raises ParserMatchError: If the hour token value is not between 0 and 12 inclusive for tokens "a" or "A".
+
+        """
+        if token == "YYYY":
+            parts["year"] = int(value)
+
+        elif token == "YY":
+            value = int(value)
+            parts["year"] = 1900 + value if value > 68 else 2000 + value
+
+        elif token in ["MMMM", "MMM"]:
+            # FIXME: month_number() is nullable
+            parts["month"] = self.locale.month_number(value.lower())  # type: ignore[typeddict-item]
+
+        elif token in ["MM", "M"]:
+            parts["month"] = int(value)
+
+        elif token in ["DDDD", "DDD"]:
+            parts["day_of_year"] = int(value)
+
+        elif token in ["DD", "D"]:
+            parts["day"] = int(value)
+
+        elif token == "Do":
+            parts["day"] = int(value)
+
+        elif token == "dddd":
+            # locale day names are 1-indexed
+            day_of_week = [x.lower() for x in self.locale.day_names].index(
+                value.lower()
+            )
+            parts["day_of_week"] = day_of_week - 1
+
+        elif token == "ddd":
+            # locale day abbreviations are 1-indexed
+            day_of_week = [x.lower() for x in self.locale.day_abbreviations].index(
+                value.lower()
+            )
+            parts["day_of_week"] = day_of_week - 1
+
+        elif token.upper() in ["HH", "H"]:
+            parts["hour"] = int(value)
+
+        elif token in ["mm", "m"]:
+            parts["minute"] = int(value)
+
+        elif token in ["ss", "s"]:
+            parts["second"] = int(value)
+
+        elif token == "S":
+            # We have the *most significant* digits of an arbitrary-precision integer.
+            # We want the six most significant digits as an integer, rounded.
+            # IDEA: add nanosecond support somehow? Need datetime support for it first.
+            value = value.ljust(7, "0")
+
+            # floating-point (IEEE-754) defaults to half-to-even rounding
+            seventh_digit = int(value[6])
+            if seventh_digit == 5:
+                rounding = int(value[5]) % 2
+            elif seventh_digit > 5:
+                rounding = 1
+            else:
+                rounding = 0
+
+            parts["microsecond"] = int(value[:6]) + rounding
+
+        elif token == "X":
+            parts["timestamp"] = float(value)
+
+        elif token == "x":
+            parts["expanded_timestamp"] = int(value)
+
+        elif token in ["ZZZ", "ZZ", "Z"]:
+            parts["tzinfo"] = TzinfoParser.parse(value)
+
+        elif token in ["a", "A"]:
+            if value in (self.locale.meridians["am"], self.locale.meridians["AM"]):
+                parts["am_pm"] = "am"
+                if "hour" in parts and not 0 <= parts["hour"] <= 12:
+                    raise ParserMatchError(
+                        f"Hour token value must be between 0 and 12 inclusive for token {token!r}."
+                    )
+            elif value in (self.locale.meridians["pm"], self.locale.meridians["PM"]):
+                parts["am_pm"] = "pm"
+        elif token == "W":
+            parts["weekdate"] = value
+
+    @overload
+    def _parse_token(
+        self,
+        token: Literal["MMMM", "MMM", "dddd", "ddd", "S"],
+        value: Union[str, bytes, bytearray],
+        parts: _Parts,
+    ) -> None:
+        ...  # pragma: no cover
+
     def _parse_multiformat(self, string: str, formats: Iterable[str]) -> datetime:
         """
         Parse a date and time string using multiple formats.
@@ -861,27 +882,6 @@ class DateTimeParser:
             )
 
         return _datetime
-
-    # generates a capture group of choices separated by an OR operator
-    @staticmethod
-    def _generate_choice_re(
-        choices: Iterable[str], flags: Union[int, re.RegexFlag] = 0
-    ) -> Pattern[str]:
-        """
-        Generate a regular expression pattern that matches a choice from an iterable.
-
-        Takes an iterable of strings (`choices`) and returns a compiled regular expression
-        pattern that matches any of the choices. The pattern is created by joining the
-        choices with the '|' (OR) operator, which matches any of the enclosed patterns.
-
-        :param choices: An iterable of strings to match.
-        :type choices: Iterable[str]
-        :param flags: Optional regular expression flags. Default is 0.
-        :type flags: Union[int, re.RegexFlag], optional
-        :returns: A compiled regular expression pattern that matches any of the choices.
-        :rtype: re.Pattern[str]
-        """
-        return re.compile(r"({})".format("|".join(choices)), flags=flags)
 
 
 class TzinfoParser:
