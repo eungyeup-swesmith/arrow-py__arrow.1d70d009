@@ -1636,7 +1636,7 @@ class Arrow:
 
         """
 
-        return self._datetime.weekday()
+        return self._datetime.isoweekday()
 
     def isoweekday(self) -> int:
         """Returns the ISO day of the week as an integer (1-7).
