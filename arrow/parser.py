@@ -910,9 +910,6 @@ class TzinfoParser:
             tzinfo = tz.tzlocal()
 
         elif tzinfo_string in ["utc", "UTC", "Z"]:
-            tzinfo = tz.tzutc()
-
-        else:
             iso_match = cls._TZINFO_RE.match(tzinfo_string)
 
             if iso_match:
@@ -929,6 +926,8 @@ class TzinfoParser:
 
             else:
                 tzinfo = tz.gettz(tzinfo_string)
+        else:
+            tzinfo = tz.tzutc()
 
         if tzinfo is None:
             raise ParserError(f"Could not parse timezone expression {tzinfo_string!r}.")
