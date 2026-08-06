@@ -1832,19 +1832,6 @@ class Arrow:
         elif name in ["quarter", "quarters"]:
             return "quarter", "months", 3
         else:
-            supported = ", ".join(
-                [
-                    "year(s)",
-                    "month(s)",
-                    "day(s)",
-                    "hour(s)",
-                    "minute(s)",
-                    "second(s)",
-                    "microsecond(s)",
-                    "week(s)",
-                    "quarter(s)",
-                ]
-            )
             raise ValueError(
                 f"Range or span over frame {name} not supported. Supported frames: {supported}."
             )
