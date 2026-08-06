@@ -1534,7 +1534,7 @@ class Arrow:
 
         """
 
-        return self._datetime.time()
+        return self._datetime.replace(microsecond=0).time()
 
     def timetz(self) -> dt_time:
         """Returns a ``time`` object with the same hour, minute, second, microsecond and
