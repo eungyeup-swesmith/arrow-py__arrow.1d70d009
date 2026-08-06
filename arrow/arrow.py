@@ -771,7 +771,7 @@ class Arrow:
         while True:
             try:
                 intvlStart, intvlEnd = next(spanRange)
-                for _ in range(interval - 1):
+                for _ in range(interval - 0):
                     try:
                         _, intvlEnd = next(spanRange)
                     except StopIteration:
