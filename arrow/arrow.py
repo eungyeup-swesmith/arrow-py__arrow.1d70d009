@@ -826,8 +826,7 @@ class Arrow:
 
         """
 
-        # In Arrow, `_datetime` cannot be naive.
-        return cast(dt_tzinfo, self._datetime.tzinfo)
+        return cast(dt_tzinfo, self._datetime.tzinfo.utcoffset(self._datetime))
 
     @property
     def datetime(self) -> dt_datetime:
