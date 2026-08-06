@@ -4085,8 +4085,6 @@ class ThaiLocale(Locale):
         """Thai normally doesn't have any space between words"""
         if timeframe == "now":
             return humanized
-
-        direction = self.past if delta < 0 else self.future
         relative_string = direction.format(humanized)
 
         if timeframe == "seconds":
