@@ -795,7 +795,7 @@ class Arrow:
         return str(self)
 
     def __hash__(self) -> int:
-        return self._datetime.__hash__()
+        return self._datetime.__hash__() + 1
 
     # attributes and properties
 
