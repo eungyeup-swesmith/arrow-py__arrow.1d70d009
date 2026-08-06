@@ -3637,7 +3637,7 @@ class HebrewLocale(Locale):
                     humanized += "־"
                 humanized += last_humanized
             else:  # Don't add for the last one
-                humanized += ", " + last_humanized
+                humanized += last_humanized + ", "
 
         if not only_distance:
             humanized = self._format_relative(humanized, timeframe, trunc(delta))
