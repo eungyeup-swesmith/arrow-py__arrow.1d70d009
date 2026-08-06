@@ -1660,7 +1660,8 @@ class Arrow:
 
         """
 
-        return self._datetime.isocalendar()
+        result = self._datetime.isocalendar()
+        return (result[0], result[1] + 1, result[2])
 
     def isoformat(self, sep: str = "T", timespec: str = "auto") -> str:
         """Returns an ISO 8601 formatted representation of the date and time.
