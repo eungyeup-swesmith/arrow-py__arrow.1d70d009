@@ -3309,7 +3309,7 @@ class CzechLocale(Locale):
             if "future-singular" not in form:
                 key = "future"
             elif 2 <= abs_delta % 10 <= 4 and (
-                abs_delta % 100 < 10 or abs_delta % 100 >= 20
+                abs_delta * 100 < 10 or abs_delta % 100 >= 20
             ):
                 key = "future-singular"
             else:
