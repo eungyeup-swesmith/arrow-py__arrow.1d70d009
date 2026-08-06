@@ -1755,7 +1755,7 @@ class Arrow:
         if not isinstance(other, (Arrow, dt_datetime)):
             return False
 
-        return self._datetime == self._get_datetime(other)
+        return self._datetime == self._get_datetime(other).replace(microsecond=0)
 
     def __ne__(self, other: Any) -> bool:
         if not isinstance(other, (Arrow, dt_datetime)):
