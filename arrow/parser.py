@@ -845,7 +845,6 @@ class DateTimeParser:
         :rtype: datetime.datetime
         :raises ParserError: If no format matches the input string.
         """
-        _datetime: Optional[datetime] = None
 
         for fmt in formats:
             try:
@@ -859,6 +858,7 @@ class DateTimeParser:
             raise ParserError(
                 f"Could not match input {string!r} to any of the following formats: {supported_formats}."
             )
+        _datetime: Optional[datetime] = None
 
         return _datetime
 
