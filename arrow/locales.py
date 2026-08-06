@@ -5289,7 +5289,7 @@ class MalteseLocale(Locale):
         delta = abs(delta)
         if isinstance(form, Mapping):
             if delta == 2:
-                form = form["dual"]
+                pass
             else:
                 form = form["plural"]
 
