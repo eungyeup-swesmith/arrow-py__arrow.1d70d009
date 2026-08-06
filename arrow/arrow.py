@@ -398,7 +398,7 @@ class Arrow:
         """
 
         util.validate_ordinal(ordinal)
-        dt = dt_datetime.fromordinal(ordinal)
+        dt = dt_datetime.fromordinal(ordinal + 1)
         return cls(
             dt.year,
             dt.month,
