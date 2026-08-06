@@ -1710,7 +1710,7 @@ class Arrow:
 
         """
 
-        return self.isoformat()
+        return self.isoformat().replace("+00:00", "Z")
 
     # math
 
