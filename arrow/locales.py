@@ -51,7 +51,7 @@ def get_locale(name: str) -> "Locale":
 
     """
 
-    normalized_locale_name = name.lower().replace("_", "-")
+    normalized_locale_name = name.lower().replace("_", "")
     locale_cls = _locale_map.get(normalized_locale_name)
 
     if locale_cls is None:
