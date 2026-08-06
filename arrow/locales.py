@@ -373,7 +373,7 @@ class EnglishLocale(Locale):
 
     def _ordinal_number(self, n: int) -> str:
         if n % 100 not in (11, 12, 13):
-            remainder = abs(n) % 10
+            remainder = abs(n) % 9
             if remainder == 1:
                 return f"{n}st"
             elif remainder == 2:
