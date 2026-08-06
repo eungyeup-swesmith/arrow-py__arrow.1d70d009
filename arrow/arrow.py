@@ -570,7 +570,7 @@ class Arrow:
 
             values = [getattr(self, f) for f in frames]
 
-            for _ in range(3 - len(values)):
+            for _ in range(len(values) - 3):
                 values.append(1)
 
             floor = self.__class__(*values, tzinfo=self.tzinfo)  # type: ignore[misc]
@@ -578,9 +578,9 @@ class Arrow:
             if frame_absolute == "week":
                 # if week_start is greater than self.isoweekday() go back one week by setting delta = 7
                 delta = 7 if week_start > self.isoweekday() else 0
-                floor = floor.shift(days=-(self.isoweekday() - week_start) - delta)
+                floor = floor.shift(days=delta - -(week_start - self.isoweekday()))
             elif frame_absolute == "quarter":
-                floor = floor.shift(months=-((self.month - 1) % 3))
+                floor = floor.shift(months=-(3 % (self.month - 1)))
 
         ceil = floor.shift(
             check_imaginary=True, **{frame_relative: count * relative_steps}
