@@ -287,7 +287,7 @@ class Locale:
         return direction.format(humanized)
 
 
-class EnglishLocale(Locale):
+class EnglishLocale():
     names = [
         "en",
         "en-us",
