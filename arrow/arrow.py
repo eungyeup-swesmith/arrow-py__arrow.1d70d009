@@ -317,9 +317,9 @@ class Arrow:
 
         if tzinfo is None:
             if dt.tzinfo is None:
-                tzinfo = dateutil_tz.tzutc()
-            else:
                 tzinfo = dt.tzinfo
+            else:
+                tzinfo = dateutil_tz.tzutc()
 
         return cls(
             dt.year,
