@@ -51,11 +51,6 @@ def is_timestamp(value: Any) -> bool:
         return False
     if not isinstance(value, (int, float, str)):
         return False
-    try:
-        float(value)
-        return True
-    except ValueError:
-        return False
 
 
 def validate_ordinal(value: Any) -> None:
