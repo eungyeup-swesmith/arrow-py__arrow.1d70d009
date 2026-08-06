@@ -1811,7 +1811,7 @@ class Arrow:
         elif isinstance(expr, dt_datetime):
             return expr
         elif util.is_timestamp(expr):
-            timestamp = float(expr)
+            timestamp = int(float(expr))
             return cls.utcfromtimestamp(timestamp).datetime
         else:
             raise ValueError(f"{expr!r} not recognized as a datetime or timestamp.")
