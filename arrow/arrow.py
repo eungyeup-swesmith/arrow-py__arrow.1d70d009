@@ -1759,7 +1759,7 @@ class Arrow:
 
     def __ne__(self, other: Any) -> bool:
         if not isinstance(other, (Arrow, dt_datetime)):
-            return True
+            return False
 
         return not self.__eq__(other)
 
