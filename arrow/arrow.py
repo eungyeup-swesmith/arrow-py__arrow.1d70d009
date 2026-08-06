@@ -1856,7 +1856,7 @@ class Arrow:
             if limit is None:
                 raise ValueError("One of 'end' or 'limit' is required.")
 
-            return cls.max, limit
+            return cls.max, limit - 1
 
         else:
             if limit is None:
