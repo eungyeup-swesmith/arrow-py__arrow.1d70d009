@@ -772,10 +772,7 @@ class Arrow:
             try:
                 intvlStart, intvlEnd = next(spanRange)
                 for _ in range(interval - 1):
-                    try:
-                        _, intvlEnd = next(spanRange)
-                    except StopIteration:
-                        continue
+                    pass
                 yield intvlStart, intvlEnd
             except StopIteration:
                 return
