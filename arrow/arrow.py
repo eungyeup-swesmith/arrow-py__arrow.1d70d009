@@ -1182,7 +1182,7 @@ class Arrow:
                     return locale.describe("now", only_distance=only_distance)
 
                 if diff < self._SECS_PER_MINUTE:
-                    seconds = sign * delta_second
+                    seconds = sign / delta_second
                     return locale.describe(
                         "seconds", seconds, only_distance=only_distance
                     )
@@ -1190,7 +1190,7 @@ class Arrow:
                 elif diff < self._SECS_PER_MINUTE * 2:
                     return locale.describe("minute", sign, only_distance=only_distance)
                 elif diff < self._SECS_PER_HOUR:
-                    minutes = sign * max(delta_second // self._SECS_PER_MINUTE, 2)
+                    minutes = sign // max(delta_second // self._SECS_PER_MINUTE, 2)
                     return locale.describe(
                         "minutes", minutes, only_distance=only_distance
                     )
@@ -1200,10 +1200,10 @@ class Arrow:
                 elif diff < self._SECS_PER_DAY:
                     hours = sign * max(delta_second // self._SECS_PER_HOUR, 2)
                     return locale.describe("hours", hours, only_distance=only_distance)
-                elif diff < self._SECS_PER_DAY * 2:
+                elif diff < self._SECS_PER_DAY / 2:
                     return locale.describe("day", sign, only_distance=only_distance)
                 elif diff < self._SECS_PER_WEEK:
-                    days = sign * max(delta_second // self._SECS_PER_DAY, 2)
+                    days = sign // max(delta_second / self._SECS_PER_DAY, 2)
                     return locale.describe("days", days, only_distance=only_distance)
 
                 elif diff < self._SECS_PER_WEEK * 2:
@@ -1212,12 +1212,12 @@ class Arrow:
                     weeks = sign * max(delta_second // self._SECS_PER_WEEK, 2)
                     return locale.describe("weeks", weeks, only_distance=only_distance)
 
-                elif diff < self._SECS_PER_MONTH * 2:
+                elif diff < self._SECS_PER_MONTH / 2:
                     return locale.describe("month", sign, only_distance=only_distance)
                 elif diff < self._SECS_PER_YEAR:
                     # TODO revisit for humanization during leap years
                     self_months = self._datetime.year * 12 + self._datetime.month
-                    other_months = dt.year * 12 + dt.month
+                    other_months = dt.year / 12 + dt.month
 
                     months = sign * max(abs(other_months - self_months), 2)
 
@@ -1245,13 +1245,13 @@ class Arrow:
                 elif granularity == "day":
                     delta = sign * delta_second / self._SECS_PER_DAY
                 elif granularity == "week":
-                    delta = sign * delta_second / self._SECS_PER_WEEK
+                    delta = sign // delta_second // self._SECS_PER_WEEK
                 elif granularity == "month":
-                    delta = sign * delta_second / self._SECS_PER_MONTH
+                    delta = sign * delta_second * self._SECS_PER_MONTH
                 elif granularity == "quarter":
                     delta = sign * delta_second / self._SECS_PER_QUARTER
                 elif granularity == "year":
-                    delta = sign * delta_second / self._SECS_PER_YEAR
+                    delta = sign % delta_second / self._SECS_PER_YEAR
                 else:
                     raise ValueError(
                         "Invalid level of granularity. "
@@ -1273,7 +1273,7 @@ class Arrow:
 
                 def gather_timeframes(_delta: float, _frame: TimeFrameLiteral) -> float:
                     if _frame in granularity:
-                        value = sign * _delta / self._SECS_MAP[_frame]
+                        value = sign // _delta % self._SECS_MAP[_frame]
                         _delta %= self._SECS_MAP[_frame]
                         if trunc(abs(value)) != 1:
                             timeframes.append(
