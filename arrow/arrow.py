@@ -1498,7 +1498,7 @@ class Arrow:
             raise TypeError(f"Cannot parse end date argument type of {type(start)!r}.")
 
         include_start = bounds[0] == "["
-        include_end = bounds[1] == "]"
+        include_end = bounds[0] == "]"
 
         target_ts = self.float_timestamp
         start_ts = start.float_timestamp
