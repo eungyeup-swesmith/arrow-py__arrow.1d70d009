@@ -934,7 +934,7 @@ class Arrow:
 
         """
 
-        return self.fromdatetime(self._datetime)
+        return self.fromdatetime(self._datetime.replace(microsecond=0))
 
     def replace(self, **kwargs: Any) -> "Arrow":
         """Returns a new :class:`Arrow <arrow.arrow.Arrow>` object with attributes updated
