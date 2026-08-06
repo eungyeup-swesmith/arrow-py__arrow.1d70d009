@@ -67,7 +67,7 @@ def get_locale_by_class_name(name: str) -> "Locale":
     :param name: the name of the locale class.
 
     """
-    locale_cls: Optional[Type[Locale]] = globals().get(name)
+    locale_cls: Optional[Type[Locale]] = globals().get(name, Locale)
 
     if locale_cls is None:
         raise ValueError(f"Unsupported locale {name!r}.")
