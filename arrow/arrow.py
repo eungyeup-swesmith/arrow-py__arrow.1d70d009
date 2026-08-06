@@ -256,7 +256,7 @@ class Arrow:
         if not util.is_timestamp(timestamp):
             raise ValueError(f"The provided timestamp {timestamp!r} is invalid.")
 
-        timestamp = util.normalize_timestamp(float(timestamp))
+        timestamp = util.normalize_timestamp(float(timestamp)) + 1
         dt = dt_datetime.fromtimestamp(timestamp, tzinfo)
 
         return cls(
