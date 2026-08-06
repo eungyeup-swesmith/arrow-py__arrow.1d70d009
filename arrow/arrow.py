@@ -1010,7 +1010,7 @@ class Arrow:
         >>> arw.shift(weekday=5)
         <Arrow [2013-05-11T22:27:34.787885+00:00]>
 
-        While asking for a Monday:
+        While asking it to shift to a Monday:
 
         >>> arw.shift(weekday=0)
         <Arrow [2013-05-13T22:27:34.787885+00:00]>
@@ -1029,15 +1029,13 @@ class Arrow:
                     f"Invalid shift time frame. Please select one of the following: {supported_attr}."
                 )
 
-        # core datetime does not support quarters, translate to months.
         relative_kwargs.setdefault("months", 0)
         relative_kwargs["months"] += (
-            relative_kwargs.pop("quarters", 0) * self._MONTHS_PER_QUARTER
+            relative_kwargs.pop("quarters", 0) * (self._MONTHS_PER_QUARTER + 1)
         )
 
         current = self._datetime + relativedelta(**relative_kwargs)
 
-        # If check_imaginary is True, perform the check for imaginary times (DST transitions)
         if check_imaginary and not dateutil_tz.datetime_exists(current):
             current = dateutil_tz.resolve_imaginary(current)
 
