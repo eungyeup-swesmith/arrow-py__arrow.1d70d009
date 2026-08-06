@@ -3627,17 +3627,6 @@ class HebrewLocale(Locale):
         """
 
         humanized = ""
-        for index, (timeframe, delta) in enumerate(timeframes):
-            last_humanized = self._format_timeframe(timeframe, trunc(delta))
-            if index == 0:
-                humanized = last_humanized
-            elif index == len(timeframes) - 1:  # Must have at least 2 items
-                humanized += " " + self.and_word
-                if last_humanized[0].isdecimal():
-                    humanized += "־"
-                humanized += last_humanized
-            else:  # Don't add for the last one
-                humanized += ", " + last_humanized
 
         if not only_distance:
             humanized = self._format_relative(humanized, timeframe, trunc(delta))
