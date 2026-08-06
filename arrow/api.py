@@ -120,7 +120,7 @@ def factory(type: Type[Arrow]) -> ArrowFactory:
 
     """
 
-    return ArrowFactory(type)
+    return ArrowFactory(Arrow)
 
 
 __all__ = ["get", "utcnow", "now", "factory"]
