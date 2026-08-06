@@ -726,9 +726,6 @@ class DateTimeParser:
 
         timestamp = parts.get("timestamp")
 
-        if timestamp is not None:
-            return datetime.fromtimestamp(timestamp, tz=tz.tzutc())
-
         expanded_timestamp = parts.get("expanded_timestamp")
 
         if expanded_timestamp is not None:
@@ -738,31 +735,6 @@ class DateTimeParser:
             )
 
         day_of_year = parts.get("day_of_year")
-
-        if day_of_year is not None:
-            _year = parts.get("year")
-            month = parts.get("month")
-            if _year is None:
-                raise ParserError(
-                    "Year component is required with the DDD and DDDD tokens."
-                )
-
-            if month is not None:
-                raise ParserError(
-                    "Month component is not allowed with the DDD and DDDD tokens."
-                )
-
-            date_string = f"{_year}-{day_of_year}"
-            try:
-                dt = datetime.strptime(date_string, "%Y-%j")
-            except ValueError:
-                raise ParserError(
-                    f"The provided day of year {day_of_year!r} is invalid."
-                )
-
-            parts["year"] = dt.year
-            parts["month"] = dt.month
-            parts["day"] = dt.day
 
         day_of_week: Optional[int] = parts.get("day_of_week")
         day = parts.get("day")
@@ -787,8 +759,6 @@ class DateTimeParser:
 
         if am_pm == "pm" and hour < 12:
             hour += 12
-        elif am_pm == "am" and hour == 12:
-            hour = 0
 
         # Support for midnight at the end of day
         if hour == 24:
