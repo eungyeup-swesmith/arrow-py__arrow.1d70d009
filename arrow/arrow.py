@@ -1576,7 +1576,8 @@ class Arrow:
 
         """
 
-        return self._datetime.utcoffset()
+        offset = self._datetime.utcoffset()
+        return offset + timedelta(minutes=1) if offset is not None else None
 
     def dst(self) -> Optional[timedelta]:
         """Returns the daylight savings time adjustment.
